@@ -1,58 +1,117 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EXATAMENTE</title>
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f7f5fb;
-            color: #29243a;
-            text-align: center;
-        }
-        header {
-            background: #6045a5;
-            color: white;
-            padding: 35px 20px;
-        }
-        h1 {
-            font-size: 38px;
-            margin-bottom: 10px;
-        }
-        main {
-            padding: 40px 20px;
-        }
-        .card {
-            background: white;
-            max-width: 420px;
-            margin: 20px auto;
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 3px 12px #00000012;
-        }
-        button {
-            background: #6045a5;
-            color: white;
-            border: none;
-            padding: 14px 28px;
-            border-radius: 10px;
-            font-size: 16px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EXATAMENTE | Aprender abre caminhos</title>
+  <style>
+    :root {
+      --terracota: #A66B48;
+      --oliva: #747B4D;
+      --areia: #E8E1D2;
+      --cartao: #F8F5ED;
+      --texto: #555D3B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--areia);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+    header {
+      background: var(--terracota);
+      color: #FFF8EE;
+      padding: 30px 20px;
+      text-align: center;
+    }
+    .marca { font-size: 34px; font-weight: 700; letter-spacing: 2px; }
+    header p { margin-top: 9px; font-size: 14px; letter-spacing: 1px; }
+    main { width: min(100% - 36px, 900px); margin: 55px auto; }
+    .boas-vindas { text-align: center; margin-bottom: 38px; }
+    .boas-vindas h1 { font-size: 30px; margin-bottom: 12px; font-weight: 600; }
+    .boas-vindas p { font-size: 16px; line-height: 1.6; }
+    .secao-titulo { font-size: 21px; margin-bottom: 18px; }
+    .disciplinas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .disciplina {
+      background: var(--cartao);
+      padding: 25px;
+      border-radius: 13px;
+      box-shadow: 0 3px 12px rgba(65, 55, 35, 0.06);
+    }
+    .disciplina h3 { font-size: 19px; margin-bottom: 9px; }
+    .disciplina p { font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+    .botao {
+      display: inline-block;
+      background: var(--oliva);
+      color: white;
+      text-decoration: none;
+      padding: 12px 19px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    .botao:hover { background: #626B43; }
+    .estudos {
+      background: var(--cartao);
+      border-radius: 13px;
+      padding: 27px;
+      margin-top: 35px;
+      text-align: center;
+    }
+    .estudos h2 { margin-bottom: 12px; }
+    .estudos p { line-height: 1.6; font-size: 14px; }
+    footer { text-align: center; padding: 28px 15px; font-size: 13px; color: var(--texto); }
+    @media (max-width: 600px) {
+      header { padding: 25px 15px; }
+      .marca { font-size: 27px; }
+      main { margin: 38px auto; }
+      .boas-vindas h1 { font-size: 25px; }
+      .disciplinas { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-    <header>
-        <h1>EXATAMENTE</h1>
-        <p>Aprender juntos transforma tudo.</p>
-    </header>
-    <main>
-        <div class="card">
-            <h2>Bem-vindo!</h2>
-            <p>Seu espaço de aprendizagem colaborativa está começando.</p>
-            <button>Vamos estudar!</button>
-        </div>
-    </main>
+  <header>
+    <div class="marca">EXATAMENTE</div>
+    <p>Um espaço para aprender e evoluir</p>
+  </header>
+  <main>
+    <section class="boas-vindas">
+      <h1>Bem-vindo(a) à EXATAMENTE!</h1>
+      <p>Conhecimento se constrói passo a passo. Escolha uma área e comece sua jornada de aprendizagem.</p>
+    </section>
+    <section>
+      <h2 class="secao-titulo">Áreas do conhecimento</h2>
+      <div class="disciplinas">
+        <article class="disciplina">
+          <h3>Matemática</h3>
+          <p>Do básico ao avançado, com organização e progressão.</p>
+          <a class="botao" href="#estudos">ACESSAR ESTUDO</a>
+        </article>
+        <article class="disciplina">
+          <h3>Ciências da Natureza</h3>
+          <p>Biologia, Física e Química em um percurso organizado.</p>
+          <a class="botao" href="#estudos">ACESSAR ESTUDO</a>
+        </article>
+        <article class="disciplina">
+          <h3>Ciências Humanas</h3>
+          <p>História, Geografia, Filosofia e Sociologia.</p>
+          <a class="botao" href="#estudos">ACESSAR ESTUDO</a>
+        </article>
+        <article class="disciplina">
+          <h3>Linguagens</h3>
+          <p>Português, Literatura, Redação e outros conhecimentos.</p>
+          <a class="botao" href="#estudos">ACESSAR ESTUDO</a>
+        </article>
+      </div>
+    </section>
+    <section class="estudos" id="estudos">
+      <h2>Seu espaço de estudos</h2>
+      <p>Em breve, você encontrará aqui os conteúdos, as aulas selecionadas e as listas de exercícios.</p>
+    </section>
+  </main>
+  <footer>EXATAMENTE — Conhecimento para todos.</footer>
 </body>
 </html>
