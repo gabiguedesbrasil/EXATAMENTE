@@ -1,117 +1,97 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EXATAMENTE | Aprender abre caminhos</title>
-  <style>
-    :root {
-      --terracota: #A66B48;
-      --oliva: #747B4D;
-      --areia: #E8E1D2;
-      --cartao: #F8F5ED;
-      --texto: #555D3B;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--areia);
-      color: var(--texto);
-      min-height: 100vh;
-    }
-    header {
-      background: var(--terracota);
-      color: #FFF8EE;
-      padding: 30px 20px;
-      text-align: center;
-    }
-    .marca { font-size: 34px; font-weight: 700; letter-spacing: 2px; }
-    header p { margin-top: 9px; font-size: 14px; letter-spacing: 1px; }
-    main { width: min(100% - 36px, 900px); margin: 55px auto; }
-    .boas-vindas { text-align: center; margin-bottom: 38px; }
-    .boas-vindas h1 { font-size: 30px; margin-bottom: 12px; font-weight: 600; }
-    .boas-vindas p { font-size: 16px; line-height: 1.6; }
-    .secao-titulo { font-size: 21px; margin-bottom: 18px; }
-    .disciplinas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-    .disciplina {
-      background: var(--cartao);
-      padding: 25px;
-      border-radius: 13px;
-      box-shadow: 0 3px 12px rgba(65, 55, 35, 0.06);
-    }
-    .disciplina h3 { font-size: 19px; margin-bottom: 9px; }
-    .disciplina p { font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
-    .botao {
-      display: inline-block;
-      background: var(--oliva);
-      color: white;
-      text-decoration: none;
-      padding: 12px 19px;
-      border-radius: 7px;
-      font-size: 14px;
-      font-weight: bold;
-      transition: background 0.2s;
-    }
-    .botao:hover { background: #626B43; }
-    .estudos {
-      background: var(--cartao);
-      border-radius: 13px;
-      padding: 27px;
-      margin-top: 35px;
-      text-align: center;
-    }
-    .estudos h2 { margin-bottom: 12px; }
-    .estudos p { line-height: 1.6; font-size: 14px; }
-    footer { text-align: center; padding: 28px 15px; font-size: 13px; color: var(--texto); }
-    @media (max-width: 600px) {
-      header { padding: 25px 15px; }
-      .marca { font-size: 27px; }
-      main { margin: 38px auto; }
-      .boas-vindas h1 { font-size: 25px; }
-      .disciplinas { grid-template-columns: 1fr; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#747b4d">
+<title>EXATAMENTE | Aprender abre caminhos</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--terracota:#A66B48;--oliva:#747B4D;--areia:#E8E1D2;--cartao:#FBF8F0;--texto:#424832;--linha:#e4ddcf}
+*{box-sizing:border-box}body{margin:0;background:var(--areia);color:var(--texto);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{background:var(--terracota);color:#fff8ee;padding:20px 18px;text-align:center}.marca{font-size:30px;font-weight:800;letter-spacing:2px}header p{margin:7px 0 0;font-size:13px;letter-spacing:.5px}
+main{width:min(960px,calc(100% - 28px));margin:28px auto 50px}
+.boas-vindas,.painel{background:var(--cartao);border-radius:16px;padding:24px;box-shadow:0 4px 16px #51452a0c}
+.boas-vindas{margin-bottom:18px}.selo{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:bold;color:var(--terracota)}
+h1{font-size:clamp(25px,5vw,34px);color:var(--oliva);margin:9px 0}.boas-vindas p,.descricao{line-height:1.6;color:#646a54;margin:0}
+.trilha{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:18px 2px;color:#727663;font-size:13px}
+.trilha button{border:0;background:none;color:var(--oliva);font-weight:bold;text-decoration:underline;padding:0;cursor:pointer}
+.cabecalho-painel{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+h2{font-size:21px;color:var(--oliva);margin:0}.apoio{font-size:13px;color:#747967;margin-top:5px}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.cartao{border:1px solid var(--linha);background:#fffdf8;border-radius:13px;padding:18px;text-align:left;color:var(--texto);cursor:pointer;transition:.15s}
+.cartao:hover{border-color:var(--oliva);transform:translateY(-1px)}.cartao strong{display:block;color:var(--oliva);font-size:17px;margin-bottom:7px}.cartao span{font-size:13px;color:#777b6b;line-height:1.45}
+.topico{background:#fffdf8;border:1px solid var(--linha);border-radius:12px;padding:15px;margin:10px 0}
+.topico-cab{display:flex;align-items:flex-start;gap:11px}.numero{flex:none;width:29px;height:29px;border-radius:50%;background:#e9ebdc;color:var(--oliva);display:grid;place-items:center;font-weight:bold;font-size:13px}
+.topico h3{font-size:15px;line-height:1.45;margin:4px 0 12px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-left:40px}
+.link{display:inline-block;padding:10px 12px;border-radius:8px;background:var(--oliva);color:white;text-decoration:none;font-weight:bold;font-size:13px}
+.link.exercicio{background:#eee6d9;color:#624b38}.link:hover{filter:brightness(.94)}
+.aviso{padding:16px;border:1px dashed #c9c1b0;border-radius:10px;color:#707461;background:#fffdf8;line-height:1.5}
+.voltar{border:1px solid var(--oliva);background:transparent;color:var(--oliva);padding:9px 13px;border-radius:8px;font-weight:bold;cursor:pointer}
+.status{font-size:13px;color:#777b6b;margin-top:14px}footer{text-align:center;padding:24px 12px;color:#6e735d;font-size:12px}
+@media(max-width:620px){header{padding:19px 12px}.marca{font-size:26px}main{margin:18px auto 36px}.boas-vindas,.painel{padding:19px}.grade{grid-template-columns:1fr}.cabecalho-painel{align-items:flex-start}.links{margin-left:0}.topico-cab{gap:9px}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="marca">EXATAMENTE</div>
-    <p>Um espaço para aprender e evoluir</p>
-  </header>
-  <main>
-    <section class="boas-vindas">
-      <h1>Bem-vindo(a) à EXATAMENTE!</h1>
-      <p>Conhecimento se constrói passo a passo. Escolha uma área e comece sua jornada de aprendizagem.</p>
-    </section>
-    <section>
-      <h2 class="secao-titulo">Áreas do conhecimento</h2>
-      <div class="disciplinas">
-        <article class="disciplina">
-          <h3>Matemática</h3>
-          <p>Do básico ao avançado, com organização e progressão.</p>
-          <a class="botao" href="#estudos">ACESSAR ESTUDO</a>
-        </article>
-        <article class="disciplina">
-          <h3>Ciências da Natureza</h3>
-          <p>Biologia, Física e Química em um percurso organizado.</p>
-          <a class="botao" href="#estudos">ACESSAR ESTUDO</a>
-        </article>
-        <article class="disciplina">
-          <h3>Ciências Humanas</h3>
-          <p>História, Geografia, Filosofia e Sociologia.</p>
-          <a class="botao" href="#estudos">ACESSAR ESTUDO</a>
-        </article>
-        <article class="disciplina">
-          <h3>Linguagens</h3>
-          <p>Português, Literatura, Redação e outros conhecimentos.</p>
-          <a class="botao" href="#estudos">ACESSAR ESTUDO</a>
-        </article>
-      </div>
-    </section>
-    <section class="estudos" id="estudos">
-      <h2>Seu espaço de estudos</h2>
-      <p>Em breve, você encontrará aqui os conteúdos, as aulas selecionadas e as listas de exercícios.</p>
-    </section>
-  </main>
-  <footer>EXATAMENTE — Conhecimento para todos.</footer>
+<header><div class="marca">EXATAMENTE</div><p>Um espaço para aprender e evoluir</p></header>
+<main>
+<section class="boas-vindas"><div class="selo">Área de estudante</div><h1>Seu caminho de aprendizagem começa aqui.</h1><p>Escolha uma disciplina, encontre seu ano escolar e avance pelos conteúdos no seu ritmo.</p></section>
+<nav class="trilha" id="trilha"><span>Início</span></nav>
+<section class="painel" id="conteudo"><div class="aviso">Carregando sua área de estudos…</div></section>
+</main>
+<footer>EXATAMENTE — Conhecimento para todos.</footer>
+<script>
+const SUPABASE_URL='https://mezlwrfklmuvxmvorcfi.supabase.co';
+const SUPABASE_KEY='sb_publishable_Y8fJk8lnsZtNae5WnfsKZg_op3qC0Id';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const painel=document.getElementById('conteudo'), trilha=document.getElementById('trilha');
+let disciplinas=[], conteudos=[], materiais=[], atualDisciplina=null, atualAno=null, atualBimestre=null;
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function caminho(){
+ const partes=['<span>Início</span>'];
+ if(atualDisciplina)partes.push('<span>›</span><button onclick="mostrarDisciplinas()">Disciplinas</button>','<span>›</span><span>'+escapeHtml(atualDisciplina.nome)+'</span>');
+ if(atualAno!==null)partes.push('<span>›</span><button onclick="mostrarAnos()">'+atualAno+'º ano</button>');
+ if(atualBimestre!==null)partes.push('<span>›</span><span>'+atualBimestre+'º bimestre</span>');
+ trilha.innerHTML=partes.join(' ');
+}
+function mostrarDisciplinas(){
+ atualDisciplina=null;atualAno=null;atualBimestre=null;caminho();
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>Áreas do conhecimento</h2><div class="apoio">Escolha por onde deseja começar.</div></div></div><div class="grade">'+disciplinas.map(d=>'<button class="cartao" onclick="escolherDisciplina(\''+d.id+'\')"><strong>'+escapeHtml(d.nome)+'</strong><span>'+escapeHtml(d.descricao||'Explore os conteúdos desta disciplina.')+'</span></button>').join('')+'</div>';
+}
+function escolherDisciplina(id){atualDisciplina=disciplinas.find(d=>d.id===id);atualAno=null;atualBimestre=null;mostrarAnos()}
+function mostrarAnos(){
+ atualAno=null;atualBimestre=null;caminho();
+ const anos=[...new Set(conteudos.filter(c=>c.disciplina_id===atualDisciplina.id).map(c=>c.ano_escolar).filter(x=>x!==null))].sort((a,b)=>a-b);
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(atualDisciplina.nome)+'</h2><div class="apoio">Selecione o ano escolar.</div></div><button class="voltar" onclick="mostrarDisciplinas()">Voltar</button></div><div class="grade">'+anos.map(a=>'<button class="cartao" onclick="escolherAno('+a+')"><strong>'+a+'º ano</strong><span>Ver os conteúdos organizados por bimestre.</span></button>').join('')+'</div>';
+}
+function escolherAno(a){atualAno=a;atualBimestre=null;mostrarBimestres()}
+function mostrarBimestres(){
+ caminho();const lista=conteudos.filter(c=>c.disciplina_id===atualDisciplina.id&&c.ano_escolar===atualAno);
+ const bs=[...new Set(lista.map(c=>c.bimestre).filter(x=>x!==null))].sort((a,b)=>a-b);
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+atualAno+'º ano — '+escapeHtml(atualDisciplina.nome)+'</h2><div class="apoio">Escolha um dos quatro bimestres.</div></div><button class="voltar" onclick="mostrarAnos()">Voltar</button></div><div class="grade">'+bs.map(b=>'<button class="cartao" onclick="escolherBimestre('+b+')"><strong>'+b+'º bimestre</strong><span>'+lista.filter(c=>c.bimestre===b).length+' conteúdos</span></button>').join('')+'</div>';
+}
+function escolherBimestre(b){atualBimestre=b;mostrarTopicos()}
+function mostrarTopicos(){
+ caminho();const lista=conteudos.filter(c=>c.disciplina_id===atualDisciplina.id&&c.ano_escolar===atualAno&&c.bimestre===atualBimestre).sort((a,b)=>(a.ordem||0)-(b.ordem||0));
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+atualAno+'º ano — '+atualBimestre+'º bimestre</h2><div class="apoio">'+lista.length+' conteúdos para estudar.</div></div><button class="voltar" onclick="mostrarBimestres()">Voltar</button></div>'+lista.map((c,i)=>{
+ const mats=materiais.filter(m=>m.conteudo_id===c.id&&m.url);
+ const aulas=mats.filter(m=>m.tipo==='aula'),exs=mats.filter(m=>['exercicio','exercicios'].includes(m.tipo));
+ return '<article class="topico"><div class="topico-cab"><div class="numero">'+(i+1)+'</div><h3>'+escapeHtml(c.nome)+'</h3></div><div class="links">'+aulas.map(m=>'<a class="link" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">▶ Videoaula</a>').join('')+exs.map(m=>'<a class="link exercicio" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">✎ Lista de exercícios</a>').join('')+'</div>'+(mats.length===0?'<div class="status">Materiais em preparação.</div>':'')+'</article>';
+ }).join('');
+}
+async function iniciar(){
+ const [d,c,m]=await Promise.all([
+ db.from('disciplinas').select('id,nome,descricao,ordem').order('ordem'),
+ db.from('conteudos').select('id,disciplina_id,nome,ano_escolar,bimestre,ordem').order('ordem'),
+ db.from('materiais').select('id,conteudo_id,tipo,titulo,url,url_gabarito,ordem').order('ordem')
+ ]);
+ const erro=d.error||c.error||m.error;
+ if(erro){painel.innerHTML='<div class="aviso">Não foi possível carregar os estudos agora. Atualize a página ou tente novamente mais tarde.<br><small>'+escapeHtml(erro.message)+'</small></div>';return}
+ disciplinas=d.data||[];conteudos=c.data||[];materiais=m.data||[];
+ mostrarDisciplinas();
+}
+iniciar();
+</script>
 </body>
 </html>
