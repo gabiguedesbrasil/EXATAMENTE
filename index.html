@@ -46,6 +46,22 @@ h2{font-size:21px;color:var(--oliva);margin:0}.apoio{font-size:13px;color:#74796
 .marcado{background:#ffeb70;color:#3d3825;border-radius:2px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .status{font-size:13px;color:#777b6b;margin-top:14px}footer{text-align:center;padding:24px 12px;color:#6e735d;font-size:12px}
 @media(max-width:620px){header{padding:19px 12px}.marca{font-size:26px}main{margin:18px auto 36px}.boas-vindas,.painel{padding:19px}.grade{grid-template-columns:1fr}.cabecalho-painel{align-items:flex-start}.links{margin-left:0}.topico-cab{gap:9px}}
+
+.capivara-assinatura{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#747b4d;font-size:12px;font-weight:bold}
+.capivara-assinatura svg{width:43px;height:36px;flex:none}
+.resumo-conclusao{text-align:center;padding:24px 12px}
+.resumo-conclusao .capivara-grande svg{width:112px;height:92px}
+.resumo-conclusao h2{font-size:clamp(25px,4vw,32px);margin:10px 0;color:var(--oliva)}
+.resumo-conclusao .mensagem-final{font-size:20px;line-height:1.5;margin:12px 0;color:var(--texto)}
+.resumo-contagem{display:inline-block;background:#eef0e4;border:1px solid #dce1ca;border-radius:12px;padding:12px 18px;font-weight:bold;color:var(--oliva);margin:8px 0 16px}
+.botao-resolucoes{border:0;border-radius:9px;background:var(--terracota);color:white;padding:13px 18px;font-weight:bold;font-size:15px;cursor:pointer;margin:8px}
+.opcao-resolucao{display:flex;align-items:flex-start;gap:10px;padding:12px;margin:8px 0;border:1px solid var(--linha);border-radius:9px;background:#fff}
+.opcao-resolucao.correta{border:2px solid #748b4d;background:#f0f3e8}
+.opcao-resolucao.marcada-errada{border:2px solid #bd8066;background:#fbf0eb}
+.selo-resolucao{font-size:12px;font-weight:bold;color:var(--oliva);margin-left:auto}
+.caixa-explicacao{margin-top:16px;padding:15px;border-radius:10px;background:#f2efe5;border-left:4px solid var(--oliva);line-height:1.6}
+.resolucao-status{font-size:13px;color:#777b6b;margin:8px 0 14px}
+
 </style>
 </head>
 <body>
@@ -100,6 +116,11 @@ function aplicarMarcaTexto(){
 function limparMarcaTexto(){
  delete destaquesPrevia[prova[indiceProva].ordem];selecaoPendente=null;renderQuestao();
 }
+
+function capivaraSvg(classe=''){
+ return '<span class="'+classe+'"><svg viewBox="0 0 120 96" role="img" aria-label="Capivara do EXATAMENTE"><ellipse cx="57" cy="78" rx="43" ry="8" fill="#dce1b7"/><path d="M20 65 Q18 39 43 32 Q57 23 82 34 Q101 42 99 65 Q97 80 69 80 L39 78 Q22 76 20 65Z" fill="#b9784d" stroke="#70472f" stroke-width="3"/><path d="M34 34 Q27 20 39 17 Q48 18 48 32Z" fill="#b9784d" stroke="#70472f" stroke-width="3"/><path d="M72 33 Q73 18 85 20 Q94 24 88 39Z" fill="#b9784d" stroke="#70472f" stroke-width="3"/><ellipse cx="77" cy="49" rx="22" ry="17" fill="#d69a6b"/><circle cx="61" cy="43" r="3" fill="#34271e"/><circle cx="87" cy="46" r="3" fill="#34271e"/><path d="M76 55 Q83 61 90 54" fill="none" stroke="#70472f" stroke-width="2.5" stroke-linecap="round"/><path d="M38 69 Q52 76 66 70" fill="none" stroke="#70472f" stroke-width="3" stroke-linecap="round"/></svg></span>';
+}
+
 function renderQuestao(){
  const q=prova[indiceProva];const escolhida=respostasPrevia[q.ordem]||'';
  trilha.innerHTML='<span>Início</span><span>›</span><span>Atividade do tema</span>';
@@ -112,8 +133,26 @@ function finalizarPrevia(){
  if(cronometro)clearInterval(cronometro);cronometro=null;
  const respondidas=Object.keys(respostasPrevia).length;
  trilha.innerHTML='<span>Início</span><span>›</span><span>Atividade concluída</span>';
- painel.innerHTML='<div class="cabecalho-painel"><div><h2>Atividade concluída!</h2><div class="apoio">Os números no nosso cotidiano · 1º ano · 1º bimestre</div></div></div><div class="questao"><p style="font-size:18px;line-height:1.6">Você chegou ao final das 10 questões.</p><p class="apoio">'+respondidas+' de '+prova.length+' questões respondidas.</p><p class="nota-previa">Esta é uma prévia de funcionamento: suas respostas ainda não são enviadas nem ficam salvas como resultado.</p><button class="acao-prova" onclick="voltarParaTopicos()">Voltar ao tema</button></div>';
+ painel.innerHTML='<div class="questao resumo-conclusao"><div class="capivara-grande">'+capivaraSvg()+'</div><h2>Parabéns!</h2><p class="mensagem-final">Você chegou ao final das 10 questões.</p><div class="resumo-contagem">'+respondidas+' de '+prova.length+' questões respondidas</div><p class="nota-previa">Agora você pode revisar cada questão, conferir a resposta correta e entender a explicação.</p><button class="botao-resolucoes" onclick="verResolucoes()">Ver resoluções</button><br><button class="voltar" onclick="voltarParaTopicos()">Voltar ao tema</button><p class="nota-previa">Esta ainda é uma prévia: suas respostas não são salvas como resultado.</p></div>';
 }
+let resolucoes=[], indiceResolucao=0;
+async function verResolucoes(){
+ painel.innerHTML='<div class="aviso">Carregando as resoluções…</div>';
+ const {data,error}=await db.from('atividade_numeros_cotidiano_resolucoes').select('ordem,enunciado,alternativas,alternativa_correta,explicacao').order('ordem');
+ if(error||!data||!data.length){painel.innerHTML='<div class="aviso">Não foi possível carregar as resoluções agora. Tente novamente.</div>';return}
+ resolucoes=data;indiceResolucao=0;renderResolucao();
+}
+function renderResolucao(){
+ const q=resolucoes[indiceResolucao], marcada=respostasPrevia[q.ordem]||'';
+ const correta=q.alternativa_correta;
+ const textoMarcada=marcada?(q.alternativas.find(a=>a.letra===marcada)||{}).texto:'Não respondeu';
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>Resolução das questões</h2><div class="apoio">Questão '+(indiceResolucao+1)+' de '+resolucoes.length+'</div></div><button class="voltar" onclick="finalizarPrevia()">Voltar ao resumo</button></div><div class="questao"><div class="capivara-assinatura">'+capivaraSvg()+'<span>Vamos entender juntos?</span></div><div class="questao-numero">Questão '+q.ordem+'</div><div class="questao-enunciado">'+escapeHtml(q.enunciado)+'</div><div class="resolucao-status">Sua resposta: <strong>'+(marcada?escapeHtml(marcada)+' — '+escapeHtml(textoMarcada):'Não respondeu')+'</strong></div>'+q.alternativas.map(a=>'<div class="opcao-resolucao '+(a.letra===correta?'correta ':'')+(marcada===a.letra&&marcada!==correta?'marcada-errada':'')+'"><span class="letra-prova">'+escapeHtml(a.letra)+'</span><span>'+escapeHtml(a.texto)+'</span>'+(a.letra===correta?'<span class="selo-resolucao">Resposta correta</span>':(a.letra===marcada?'<span class="selo-resolucao">Sua escolha</span>':''))+'</div>').join('')+'<div class="caixa-explicacao"><strong>Por que essa é a resposta?</strong><br>'+escapeHtml(q.explicacao)+'</div><div class="navegacao-prova"><button onclick="moverResolucao(-1)" '+(indiceResolucao===0?'disabled':'')+'>← Anterior</button>'+(indiceResolucao===resolucoes.length-1?'<button onclick="finalizarRevisao()">Concluir revisão</button>':'<button onclick="moverResolucao(1)">Próxima →</button>')+'</div></div>';
+}
+function moverResolucao(d){indiceResolucao=Math.max(0,Math.min(resolucoes.length-1,indiceResolucao+d));renderResolucao()}
+function finalizarRevisao(){
+ painel.innerHTML='<div class="questao resumo-conclusao"><div class="capivara-grande">'+capivaraSvg()+'</div><h2>Revisão concluída!</h2><p class="mensagem-final">Você revisou as '+resolucoes.length+' questões. Aprender também é entender o caminho!</p><button class="acao-prova" onclick="voltarParaTopicos()">Voltar ao tema</button></div>';
+}
+
 function marcarPrevia(letra){respostasPrevia[prova[indiceProva].ordem]=letra;renderQuestao()}
 function moverQuestao(direcao){indiceProva=Math.max(0,Math.min(prova.length-1,indiceProva+direcao));renderQuestao()}
 
