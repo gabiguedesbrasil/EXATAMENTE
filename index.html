@@ -29,6 +29,17 @@ h2{font-size:21px;color:var(--oliva);margin:0}.apoio{font-size:13px;color:#74796
 .link.exercicio{background:#eee6d9;color:#624b38}.link:hover{filter:brightness(.94)}
 .aviso{padding:16px;border:1px dashed #c9c1b0;border-radius:10px;color:#707461;background:#fffdf8;line-height:1.5}
 .voltar{border:1px solid var(--oliva);background:transparent;color:var(--oliva);padding:9px 13px;border-radius:8px;font-weight:bold;cursor:pointer}
+.acao-prova{display:inline-block;margin-top:16px;border:0;border-radius:9px;background:var(--oliva);color:white;padding:12px 16px;font-weight:bold;cursor:pointer}
+.questao{background:#fffdf8;border:1px solid var(--linha);border-radius:14px;padding:22px}
+.questao-numero{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--terracota);font-weight:bold}
+.questao-enunciado{font-size:clamp(19px,3vw,24px);line-height:1.5;margin:14px 0 20px;color:var(--texto)}
+.opcao-prova{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--linha);border-radius:10px;padding:13px;margin:9px 0;color:var(--texto);cursor:pointer;font-size:15px;line-height:1.45}
+.opcao-prova.selecionada{border:2px solid var(--oliva);background:#f0f1e8}
+.letra-prova{flex:none;width:27px;height:27px;border-radius:50%;background:#e9ebdc;color:var(--oliva);display:grid;place-items:center;font-weight:bold}
+.navegacao-prova{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.navegacao-prova button{border:0;border-radius:8px;background:var(--oliva);color:white;padding:11px 16px;font-weight:bold;cursor:pointer}
+.navegacao-prova button:disabled{opacity:.35;cursor:not-allowed}
+.nota-previa{font-size:13px;color:#777b6b;line-height:1.5;margin:14px 0}
 .status{font-size:13px;color:#777b6b;margin-top:14px}footer{text-align:center;padding:24px 12px;color:#6e735d;font-size:12px}
 @media(max-width:620px){header{padding:19px 12px}.marca{font-size:26px}main{margin:18px auto 36px}.boas-vindas,.painel{padding:19px}.grade{grid-template-columns:1fr}.cabecalho-painel{align-items:flex-start}.links{margin-left:0}.topico-cab{gap:9px}}
 </style>
@@ -36,7 +47,7 @@ h2{font-size:21px;color:var(--oliva);margin:0}.apoio{font-size:13px;color:#74796
 <body>
 <header><div class="marca">EXATAMENTE</div><p>Um espaço para aprender e evoluir</p></header>
 <main>
-<section class="boas-vindas"><div class="selo">Área de estudante</div><h1>Seu caminho de aprendizagem começa aqui.</h1><p>Escolha uma disciplina, encontre seu ano escolar e avance pelos conteúdos no seu ritmo.</p></section>
+<section class="boas-vindas"><div class="selo">Área de estudante</div><h1>Seu caminho de aprendizagem começa aqui.</h1><p>Escolha uma disciplina, encontre seu ano escolar e avance pelos conteúdos no seu ritmo.</p><button class="acao-prova" onclick="abrirProva()">Visualizar prova do 1º bimestre</button></section>
 <nav class="trilha" id="trilha"><span>Início</span></nav>
 <section class="painel" id="conteudo"><div class="aviso">Carregando sua área de estudos…</div></section>
 </main>
@@ -46,7 +57,7 @@ const SUPABASE_URL='https://mezlwrfklmuvxmvorcfi.supabase.co';
 const SUPABASE_KEY='sb_publishable_Y8fJk8lnsZtNae5WnfsKZg_op3qC0Id';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const painel=document.getElementById('conteudo'), trilha=document.getElementById('trilha');
-let disciplinas=[], conteudos=[], materiais=[], atualDisciplina=null, atualAno=null, atualBimestre=null;
+let disciplinas=[], conteudos=[], materiais=[], prova=[], indiceProva=0, respostasPrevia={}, atualDisciplina=null, atualAno=null, atualBimestre=null;
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function caminho(){
  const partes=['<span>Início</span>'];
@@ -55,7 +66,19 @@ function caminho(){
  if(atualBimestre!==null)partes.push('<span>›</span><span>'+atualBimestre+'º bimestre</span>');
  trilha.innerHTML=partes.join(' ');
 }
-function mostrarDisciplinas(){
+
+function abrirProva(){
+ if(!prova.length){painel.innerHTML='<div class="aviso">A prova ainda não carregou. Atualize a página e tente novamente.</div>';return}
+ indiceProva=0;respostasPrevia={};renderQuestao();
+}
+function renderQuestao(){
+ const q=prova[indiceProva];const escolhida=respostasPrevia[q.ordem]||'';
+ trilha.innerHTML='<span>Início</span><span>›</span><span>Prévia da prova</span>';
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>Matemática — 1º ano</h2><div class="apoio">1º bimestre · '+Object.keys(respostasPrevia).length+' de '+prova.length+' questões marcadas</div></div><button class="voltar" onclick="mostrarDisciplinas()">Sair da prévia</button></div><div class="questao"><div class="questao-numero">Questão '+q.ordem+' de '+prova.length+'</div><div class="questao-enunciado">'+escapeHtml(q.enunciado)+'</div>'+q.alternativas.map(a=>'<button class="opcao-prova '+(escolhida===a.letra?'selecionada':'')+'" onclick="marcarPrevia(\''+a.letra+'\')"><span class="letra-prova">'+a.letra+'</span><span>'+escapeHtml(a.texto)+'</span></button>').join('')+'</div><div class="nota-previa">Esta é uma prévia para conferência. As marcações ficam apenas nesta visualização; não são enviadas nem corrigidas.</div><div class="navegacao-prova"><button onclick="moverQuestao(-1)" '+(indiceProva===0?'disabled':'')+'>← Anterior</button><button onclick="moverQuestao(1)" '+(indiceProva===prova.length-1?'disabled':'')+'>Próxima →</button></div>';
+}
+function marcarPrevia(letra){respostasPrevia[prova[indiceProva].ordem]=letra;renderQuestao()}
+function moverQuestao(direcao){indiceProva=Math.max(0,Math.min(prova.length-1,indiceProva+direcao));renderQuestao()}
+\nfunction mostrarDisciplinas(){
  atualDisciplina=null;atualAno=null;atualBimestre=null;caminho();
  painel.innerHTML='<div class="cabecalho-painel"><div><h2>Áreas do conhecimento</h2><div class="apoio">Escolha por onde deseja começar.</div></div></div><div class="grade">'+disciplinas.map(d=>'<button class="cartao" onclick="escolherDisciplina(\''+d.id+'\')"><strong>'+escapeHtml(d.nome)+'</strong><span>'+escapeHtml(d.descricao||'Explore os conteúdos desta disciplina.')+'</span></button>').join('')+'</div>';
 }
@@ -81,14 +104,14 @@ function mostrarTopicos(){
  }).join('');
 }
 async function iniciar(){
- const [d,c,m]=await Promise.all([
+ const [d,c,m,p]=await Promise.all([
  db.from('disciplinas').select('id,nome,descricao,ordem').order('ordem'),
  db.from('conteudos').select('id,disciplina_id,nome,ano_escolar,bimestre,ordem').order('ordem'),
- db.from('materiais').select('id,conteudo_id,tipo,titulo,url,url_gabarito,ordem').order('ordem')
+ db.from('materiais').select('id,conteudo_id,tipo,titulo,url,url_gabarito,ordem').order('ordem'),\n db.from('prova_matematica_1ef_preview').select('titulo,questoes_por_tentativa,nota_minima,duracao_segundos,ordem,enunciado,alternativas').order('ordem')
  ]);
- const erro=d.error||c.error||m.error;
+ const erro=d.error||c.error||m.error||p.error;
  if(erro){painel.innerHTML='<div class="aviso">Não foi possível carregar os estudos agora. Atualize a página ou tente novamente mais tarde.<br><small>'+escapeHtml(erro.message)+'</small></div>';return}
- disciplinas=d.data||[];conteudos=c.data||[];materiais=m.data||[];
+ disciplinas=d.data||[];conteudos=c.data||[];materiais=m.data||[];prova=p.data||[];
  mostrarDisciplinas();
 }
 iniciar();
