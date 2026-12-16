@@ -96,7 +96,7 @@ const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function caminho(){
  const partes=['<span>Início</span>'];
  if(atualDisciplina)partes.push('<span>›</span><button onclick="mostrarDisciplinas()">Disciplinas</button>','<span>›</span><span>'+escapeHtml(atualDisciplina.nome)+'</span>');
- if(atualAno!==null)partes.push('<span>›</span><button onclick="mostrarAnos()">'+atualAno+'º ano</button>');
+ if(atualAno!==null)partes.push('<span>›</span><button onclick="mostrarAnos()">'+nomeAnoEscolar(atualAno)+'</button>');
  if(atualBimestre!==null)partes.push('<span>›</span><span>'+atualBimestre+'º bimestre</span>');
  trilha.innerHTML=partes.join(' ');
 }
@@ -213,16 +213,17 @@ function mostrarDisciplinas(){
  painel.innerHTML='<div class="cabecalho-painel"><div><h2>Áreas do conhecimento</h2><div class="apoio">Escolha por onde deseja começar.</div></div></div><div class="grade">'+disciplinas.map(d=>'<button class="cartao" onclick="escolherDisciplina(\''+d.id+'\')"><strong>'+escapeHtml(d.nome)+'</strong><span>'+escapeHtml(d.descricao||'Explore os conteúdos desta disciplina.')+'</span></button>').join('')+'</div>';
 }
 function escolherDisciplina(id){atualDisciplina=disciplinas.find(d=>d.id===id);atualAno=null;atualBimestre=null;mostrarAnos()}
+function nomeAnoEscolar(ano){return ano<=9?ano+'º ano do Ensino Fundamental':(ano-9)+'º ano do Ensino Médio';}
 function mostrarAnos(){
  atualAno=null;atualBimestre=null;caminho();
  const anos=[...new Set(conteudos.filter(c=>c.disciplina_id===atualDisciplina.id).map(c=>c.ano_escolar).filter(x=>x!==null))].sort((a,b)=>a-b);
- painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(atualDisciplina.nome)+'</h2><div class="apoio">Selecione o ano escolar.</div></div><button class="voltar" onclick="mostrarDisciplinas()">Voltar</button></div><div class="grade">'+anos.map(a=>'<button class="cartao" onclick="escolherAno('+a+')"><strong>'+a+'º ano do '+(a<=9?'Ensino Fundamental':'Ensino Médio')+'</strong><span>Ver os conteúdos organizados por bimestre.</span></button>').join('')+'</div>';
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(atualDisciplina.nome)+'</h2><div class="apoio">Selecione o ano escolar.</div></div><button class="voltar" onclick="mostrarDisciplinas()">Voltar</button></div><div class="grade">'+anos.map(a=>'<button class="cartao" onclick="escolherAno('+a+')"><strong>'+nomeAnoEscolar(a)+'</strong><span>Ver os conteúdos organizados por bimestre.</span></button>').join('')+'</div>';
 }
 function escolherAno(a){atualAno=a;atualBimestre=null;mostrarBimestres()}
 function mostrarBimestres(){
  caminho();const lista=conteudos.filter(c=>c.disciplina_id===atualDisciplina.id&&c.ano_escolar===atualAno);
  const bs=[...new Set(lista.map(c=>c.bimestre).filter(x=>x!==null))].sort((a,b)=>a-b);
- painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+atualAno+'º ano — '+escapeHtml(atualDisciplina.nome)+'</h2><div class="apoio">Escolha um dos quatro bimestres.</div></div><button class="voltar" onclick="mostrarAnos()">Voltar</button></div><div class="grade">'+bs.map(b=>'<button class="cartao" onclick="escolherBimestre('+b+')"><strong>'+b+'º bimestre</strong><span>'+lista.filter(c=>c.bimestre===b).length+' conteúdos</span></button>').join('')+'</div>';
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+nomeAnoEscolar(atualAno)+' — '+escapeHtml(atualDisciplina.nome)+'</h2><div class="apoio">Escolha um dos quatro bimestres.</div></div><button class="voltar" onclick="mostrarAnos()">Voltar</button></div><div class="grade">'+bs.map(b=>'<button class="cartao" onclick="escolherBimestre('+b+')"><strong>'+b+'º bimestre</strong><span>'+lista.filter(c=>c.bimestre===b).length+' conteúdos</span></button>').join('')+'</div>';
 }
 function escolherBimestre(b){atualBimestre=b;mostrarTopicos()}
 function mostrarTopicos(){
