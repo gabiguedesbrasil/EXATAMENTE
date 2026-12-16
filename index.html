@@ -78,7 +78,8 @@ function renderQuestao(){
 }
 function marcarPrevia(letra){respostasPrevia[prova[indiceProva].ordem]=letra;renderQuestao()}
 function moverQuestao(direcao){indiceProva=Math.max(0,Math.min(prova.length-1,indiceProva+direcao));renderQuestao()}
-\nfunction mostrarDisciplinas(){
+
+function mostrarDisciplinas(){
  atualDisciplina=null;atualAno=null;atualBimestre=null;caminho();
  painel.innerHTML='<div class="cabecalho-painel"><div><h2>Áreas do conhecimento</h2><div class="apoio">Escolha por onde deseja começar.</div></div></div><div class="grade">'+disciplinas.map(d=>'<button class="cartao" onclick="escolherDisciplina(\''+d.id+'\')"><strong>'+escapeHtml(d.nome)+'</strong><span>'+escapeHtml(d.descricao||'Explore os conteúdos desta disciplina.')+'</span></button>').join('')+'</div>';
 }
