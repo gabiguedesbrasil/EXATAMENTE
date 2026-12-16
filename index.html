@@ -107,7 +107,8 @@ async function iniciar(){
  const [d,c,m,p]=await Promise.all([
  db.from('disciplinas').select('id,nome,descricao,ordem').order('ordem'),
  db.from('conteudos').select('id,disciplina_id,nome,ano_escolar,bimestre,ordem').order('ordem'),
- db.from('materiais').select('id,conteudo_id,tipo,titulo,url,url_gabarito,ordem').order('ordem'),\n db.from('prova_matematica_1ef_preview').select('titulo,questoes_por_tentativa,nota_minima,duracao_segundos,ordem,enunciado,alternativas').order('ordem')
+ db.from('materiais').select('id,conteudo_id,tipo,titulo,url,url_gabarito,ordem').order('ordem'),
+ db.from('prova_matematica_1ef_preview').select('titulo,questoes_por_tentativa,nota_minima,duracao_segundos,ordem,enunciado,alternativas').order('ordem')
  ]);
  const erro=d.error||c.error||m.error||p.error;
  if(erro){painel.innerHTML='<div class="aviso">Não foi possível carregar os estudos agora. Atualize a página ou tente novamente mais tarde.<br><small>'+escapeHtml(erro.message)+'</small></div>';return}
