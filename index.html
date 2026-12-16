@@ -91,7 +91,7 @@ const SUPABASE_URL='https://mezlwrfklmuvxmvorcfi.supabase.co';
 const SUPABASE_KEY='sb_publishable_Y8fJk8lnsZtNae5WnfsKZg_op3qC0Id';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const painel=document.getElementById('conteudo'), trilha=document.getElementById('trilha');
-let disciplinas=[], conteudos=[], materiais=[], prova=[], indiceProva=0, respostasPrevia={}, destaquesPrevia={}, selecaoPendente=null, marcaTextoAtivo=false, atualDisciplina=null, atualAno=null, atualBimestre=null, tempoRestante=3600, cronometro=null, inicioProvaMs=null;
+let disciplinas=[], conteudos=[], materiais=[], prova=[], provaDisponivel=[], indiceProva=0, respostasPrevia={}, destaquesPrevia={}, selecaoPendente=null, marcaTextoAtivo=false, atualDisciplina=null, atualAno=null, atualBimestre=null, tempoRestante=3600, cronometro=null, inicioProvaMs=null, conteudoAtivoId=null, tituloAtivo='';
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function caminho(){
  const partes=['<span>Início</span>'];
@@ -101,9 +101,11 @@ function caminho(){
  trilha.innerHTML=partes.join(' ');
 }
 
-function abrirProva(){
- if(!prova.length){painel.innerHTML='<div class="aviso">A atividade ainda não carregou. Atualize a página e tente novamente.</div>';return}
- if(cronometro)clearInterval(cronometro);tempoRestante=3600;inicioProvaMs=Date.now();indiceProva=0;respostasPrevia={};destaquesPrevia={};renderQuestao();
+function abrirProva(conteudoId){
+ const selecionada=provaDisponivel.filter(q=>q.conteudo_id===conteudoId);
+ if(!selecionada.length){painel.innerHTML='<div class="aviso">A atividade deste tema ainda não carregou. Atualize a página e tente novamente.</div>';return}
+ prova=selecionada;conteudoAtivoId=conteudoId;tituloAtivo=(conteudos.find(c=>c.id===conteudoId)||{}).nome||prova[0].titulo||'Atividade';
+ if(cronometro)clearInterval(cronometro);tempoRestante=Number(prova[0].duracao_segundos)||3600;inicioProvaMs=Date.now();indiceProva=0;respostasPrevia={};destaquesPrevia={};renderQuestao();
  cronometro=setInterval(()=>{if(tempoRestante>0)tempoRestante--;atualizarCronometro();if(tempoRestante<=0){clearInterval(cronometro);cronometro=null}},1000);
 }
 function atualizarCronometro(){const el=document.getElementById("tempoRestante");if(el){const m=Math.floor(tempoRestante/60),s=tempoRestante%60;el.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}}
@@ -141,7 +143,7 @@ function renderQuestao(){
  const q=prova[indiceProva];const escolhida=respostasPrevia[q.ordem]||'';
  trilha.innerHTML='<span>Início</span><span>›</span><span>Atividade do tema</span>';
   const ultima=indiceProva===prova.length-1;
-  painel.innerHTML='<div class="cabecalho-painel"><div><h2>Os números no nosso cotidiano</h2><div class="apoio">1º ano · 1º bimestre · '+Object.keys(respostasPrevia).length+' de '+prova.length+' questões respondidas</div></div><button class="voltar" onclick="voltarParaTopicos()">Voltar ao tema</button></div><div class="questao"><div class="capivara-questao">'+capivaraQuestaoSvg()+'</div><div class="questao-numero">Questão '+q.ordem+' de '+prova.length+'</div><div class="ferramentas-marca"><button onclick="alternarMarcaTexto()">🖍 Usar marca-texto: '+(marcaTextoAtivo?'SIM':'NÃO')+'</button><button class="limpar-marca" onclick="limparMarcaTexto()">Limpar marcações desta questão</button></div><div class="questao-enunciado" onmouseup="capturarSelecao()" ontouchend="capturarSelecao()">'+textoComDestaques(q)+'</div>'+q.alternativas.map(a=>'<button class="opcao-prova '+(escolhida===a.letra?'selecionada':'')+'" onclick="marcarPrevia(\''+a.letra+'\')"><span class="letra-prova">'+a.letra+'</span><span>'+escapeHtml(a.texto)+'</span></button>').join('')+'</div><div class="nota-previa">'+(marcaTextoAtivo?'Marca-texto ativado: selecione um trecho do enunciado para destacá-lo em amarelo.':'Marca-texto desativado. Ative a opção acima se quiser destacar trechos.')+' As marcações ficam nesta prévia enquanto ela estiver aberta.</div><div class="navegacao-prova"><button onclick="moverQuestao(-1)" '+(indiceProva===0?'disabled':'')+'>← Anterior</button>'+(ultima?'<button onclick="finalizarPrevia()">Finalizar atividade</button>':'<button onclick="moverQuestao(1)">Próxima →</button>')+'</div><div class="cronometro-fixo"><span>Tempo restante</span><strong id="tempoRestante">60:00</strong></div>';
+  painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(tituloAtivo)+'</h2><div class="apoio">1º ano · 1º bimestre · '+Object.keys(respostasPrevia).length+' de '+prova.length+' questões respondidas</div></div><button class="voltar" onclick="voltarParaTopicos()">Voltar ao tema</button></div><div class="questao"><div class="capivara-questao">'+capivaraQuestaoSvg()+'</div><div class="questao-numero">Questão '+q.ordem+' de '+prova.length+'</div><div class="ferramentas-marca"><button onclick="alternarMarcaTexto()">🖍 Usar marca-texto: '+(marcaTextoAtivo?'SIM':'NÃO')+'</button><button class="limpar-marca" onclick="limparMarcaTexto()">Limpar marcações desta questão</button></div><div class="questao-enunciado" onmouseup="capturarSelecao()" ontouchend="capturarSelecao()">'+textoComDestaques(q)+'</div>'+q.alternativas.map(a=>'<button class="opcao-prova '+(escolhida===a.letra?'selecionada':'')+'" onclick="marcarPrevia(\''+a.letra+'\')"><span class="letra-prova">'+a.letra+'</span><span>'+escapeHtml(a.texto)+'</span></button>').join('')+'</div><div class="nota-previa">'+(marcaTextoAtivo?'Marca-texto ativado: selecione um trecho do enunciado para destacá-lo em amarelo.':'Marca-texto desativado. Ative a opção acima se quiser destacar trechos.')+' As marcações ficam nesta prévia enquanto ela estiver aberta.</div><div class="navegacao-prova"><button onclick="moverQuestao(-1)" '+(indiceProva===0?'disabled':'')+'>← Anterior</button>'+(ultima?'<button onclick="finalizarPrevia()">Finalizar atividade</button>':'<button onclick="moverQuestao(1)">Próxima →</button>')+'</div><div class="cronometro-fixo"><span>Tempo restante</span><strong id="tempoRestante">60:00</strong></div>';
  atualizarCronometro();
 }
 function voltarParaTopicos(){if(cronometro)clearInterval(cronometro);cronometro=null;mostrarTopicos();}
@@ -152,11 +154,11 @@ function formatarTempo(ms){
 async function finalizarPrevia(){
  if(cronometro)clearInterval(cronometro);cronometro=null;
  const respondidas=Object.keys(respostasPrevia).length;
- const decorridoMs=inicioProvaMs?Date.now()-inicioProvaMs:(3600-tempoRestante)*1000;
+ const duracaoTotal=Number(prova[0].duracao_segundos)||3600;const decorridoMs=inicioProvaMs?Date.now()-inicioProvaMs:(duracaoTotal-tempoRestante)*1000;
  trilha.innerHTML='<span>Início</span><span>›</span><span>Atividade concluída</span>';
  painel.innerHTML='<div class="questao resumo-conclusao"><div class="capivara-grande">'+capivaraConclusaoSvg()+'</div><h2>Parabéns!</h2><p class="mensagem-final">Você chegou ao final da atividade.<br>Todo passo conta na sua jornada!</p><div class="pontuacao-final"><div class="dado-final acertos"><span class="rotulo">Respostas corretas</span><strong id="totalAcertosFinal">…</strong></div><div class="dado-final"><span class="rotulo">Questões respondidas</span><strong>'+respondidas+'/'+prova.length+'</strong></div><div class="dado-final tempo"><span class="rotulo">Tempo de atividade</span><strong>'+formatarTempo(decorridoMs)+'</strong></div></div><p class="nota-previa" id="mensagemDesempenho">Estamos conferindo suas respostas…</p><button class="botao-resolucoes" onclick="verResolucoes()">Ver resoluções</button><br><button class="voltar" onclick="mostrarDisciplinas()">⌂ Voltar ao mapa</button></div>';
  try{
-  const {data,error}=await db.from('atividade_numeros_cotidiano_resolucoes').select('ordem,alternativa_correta').order('ordem');
+  const {data,error}=await db.from('atividades_matematica_resolucoes').select('ordem,alternativa_correta').eq('conteudo_id',conteudoAtivoId).order('ordem');
   if(error||!data||!data.length)throw error||new Error('Gabarito indisponível');
   const corretas=data.filter(q=>respostasPrevia[q.ordem]===q.alternativa_correta).length;
   const el=document.getElementById('totalAcertosFinal');if(el)el.textContent=corretas+'/'+prova.length;
@@ -170,7 +172,7 @@ async function finalizarPrevia(){
 let resolucoes=[], indiceResolucao=0;
 async function verResolucoes(){
  painel.innerHTML='<div class="aviso">Carregando as resoluções…</div>';
- const {data,error}=await db.from('atividade_numeros_cotidiano_resolucoes').select('ordem,enunciado,alternativas,alternativa_correta,explicacao').order('ordem');
+ const {data,error}=await db.from('atividades_matematica_resolucoes').select('ordem,enunciado,alternativas,alternativa_correta,explicacao').eq('conteudo_id',conteudoAtivoId).order('ordem');
  if(error||!data||!data.length){painel.innerHTML='<div class="aviso">Não foi possível carregar as resoluções agora. Tente novamente.</div>';return}
  resolucoes=data;indiceResolucao=0;renderResolucao();
 }
@@ -211,8 +213,8 @@ function mostrarTopicos(){
  painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+atualAno+'º ano — '+atualBimestre+'º bimestre</h2><div class="apoio">'+lista.length+' conteúdos para estudar.</div></div><button class="voltar" onclick="mostrarBimestres()">Voltar</button></div>'+lista.map((c,i)=>{
  const mats=materiais.filter(m=>m.conteudo_id===c.id&&m.url);
  const aulas=mats.filter(m=>m.tipo==='aula'),exs=mats.filter(m=>['exercicio','exercicios'].includes(m.tipo));
- const atividade=prova.some(q=>q.conteudo_id===c.id);
- return '<article class="topico"><div class="topico-cab"><div class="numero">'+(i+1)+'</div><h3>'+escapeHtml(c.nome)+'</h3></div><div class="links">'+aulas.map(m=>'<a class="link" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">▶ Videoaula</a>').join('')+(atividade?'<button class="link exercicio" onclick="abrirProva()">✎ Lista de exercícios · 10 questões</button>':'')+exs.map(m=>'<a class="link exercicio" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">Material complementar</a>').join('')+'</div>'+(mats.length===0&&!atividade?'<div class="status">Materiais em preparação.</div>':'')+'</article>';
+ const atividade=provaDisponivel.some(q=>q.conteudo_id===c.id);
+ return '<article class="topico"><div class="topico-cab"><div class="numero">'+(i+1)+'</div><h3>'+escapeHtml(c.nome)+'</h3></div><div class="links">'+aulas.map(m=>'<a class="link" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">▶ Videoaula</a>').join('')+(atividade?'<button class="link exercicio" onclick="abrirProva(\''+c.id+'\')">✎ Lista de exercícios · 10 questões</button>':'')+exs.map(m=>'<a class="link exercicio" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">Material complementar</a>').join('')+'</div>'+(mats.length===0&&!atividade?'<div class="status">Materiais em preparação.</div>':'')+'</article>';
  }).join('');
 }
 async function iniciar(){
@@ -220,11 +222,11 @@ async function iniciar(){
  db.from('disciplinas').select('id,nome,descricao,ordem').order('ordem'),
  db.from('conteudos').select('id,disciplina_id,nome,ano_escolar,bimestre,ordem').order('ordem'),
  db.from('materiais').select('id,conteudo_id,tipo,titulo,url,url_gabarito,ordem').order('ordem'),
- db.from('atividade_numeros_cotidiano_preview').select('titulo,questoes_por_tentativa,duracao_segundos,conteudo_id,ordem,enunciado,alternativas').order('ordem')
+ db.from('atividades_matematica_preview').select('titulo,questoes_por_tentativa,duracao_segundos,conteudo_id,ordem,enunciado,alternativas').order('conteudo_id').order('ordem')
  ]);
  const erro=d.error||c.error||m.error||p.error;
  if(erro){painel.innerHTML='<div class="aviso">Não foi possível carregar os estudos agora. Atualize a página ou tente novamente mais tarde.<br><small>'+escapeHtml(erro.message)+'</small></div>';return}
- disciplinas=d.data||[];conteudos=c.data||[];materiais=m.data||[];prova=p.data||[];
+ disciplinas=d.data||[];conteudos=c.data||[];materiais=m.data||[];provaDisponivel=p.data||[];prova=[];
  mostrarDisciplinas();
 }
 iniciar();
