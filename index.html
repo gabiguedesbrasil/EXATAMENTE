@@ -249,9 +249,9 @@ async function buscarTodos(criarConsulta){
 }
 async function iniciar(){
  const [d,c,m,p]=await Promise.all([
- buscarTodos(()=>db.from('disciplinas').select('id,nome,descricao,ordem').order('ordem')),
- buscarTodos(()=>db.from('conteudos').select('id,disciplina_id,nome,ano_escolar,bimestre,ordem').order('ordem')),
- buscarTodos(()=>db.from('materiais').select('id,conteudo_id,tipo,titulo,url,url_gabarito,ordem').order('ordem')),
+ buscarTodos(()=>db.from('disciplinas').select('id,nome,descricao,ordem').order('ordem').order('id')),
+ buscarTodos(()=>db.from('conteudos').select('id,disciplina_id,nome,ano_escolar,bimestre,ordem').order('ordem').order('id')),
+ buscarTodos(()=>db.from('materiais').select('id,conteudo_id,tipo,titulo,url,url_gabarito,ordem').order('ordem').order('id')),
  buscarTodos(()=>db.from('atividades_matematica_preview').select('titulo,questoes_por_tentativa,duracao_segundos,conteudo_id,ordem,enunciado,alternativas').order('conteudo_id').order('ordem'))
  ]);
  const erro=d.error||c.error||m.error||p.error;
