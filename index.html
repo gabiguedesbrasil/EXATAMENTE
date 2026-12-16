@@ -134,7 +134,7 @@ function mostrarTopicos(){
  const mats=materiais.filter(m=>m.conteudo_id===c.id&&m.url);
  const aulas=mats.filter(m=>m.tipo==='aula'),exs=mats.filter(m=>['exercicio','exercicios'].includes(m.tipo));
  const atividade=prova.some(q=>q.conteudo_id===c.id);
- return '<article class="topico"><div class="topico-cab"><div class="numero">'+(i+1)+'</div><h3>'+escapeHtml(c.nome)+'</h3></div><div class="links">'+aulas.map(m=>'<a class="link" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">▶ Videoaula</a>').join('')+exs.map(m=>'<a class="link exercicio" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">✎ Lista de exercícios</a>').join('')+(atividade?'<button class="link exercicio" onclick="abrirProva()">✎ Praticar agora · 10 questões</button>':'')+'</div>'+(mats.length===0&&!atividade?'<div class="status">Materiais em preparação.</div>':'')+'</article>';
+ return '<article class="topico"><div class="topico-cab"><div class="numero">'+(i+1)+'</div><h3>'+escapeHtml(c.nome)+'</h3></div><div class="links">'+aulas.map(m=>'<a class="link" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">▶ Videoaula</a>').join('')+(atividade?'<button class="link exercicio" onclick="abrirProva()">✎ Lista de exercícios · 10 questões</button>':'')+exs.map(m=>'<a class="link exercicio" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">Material complementar</a>').join('')+'</div>'+(mats.length===0&&!atividade?'<div class="status">Materiais em preparação.</div>':'')+'</article>';
  }).join('');
 }
 async function iniciar(){
