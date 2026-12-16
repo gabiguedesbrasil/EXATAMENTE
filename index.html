@@ -216,7 +216,7 @@ function escolherDisciplina(id){atualDisciplina=disciplinas.find(d=>d.id===id);a
 function mostrarAnos(){
  atualAno=null;atualBimestre=null;caminho();
  const anos=[...new Set(conteudos.filter(c=>c.disciplina_id===atualDisciplina.id).map(c=>c.ano_escolar).filter(x=>x!==null))].sort((a,b)=>a-b);
- painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(atualDisciplina.nome)+'</h2><div class="apoio">Selecione o ano escolar.</div></div><button class="voltar" onclick="mostrarDisciplinas()">Voltar</button></div><div class="grade">'+anos.map(a=>'<button class="cartao" onclick="escolherAno('+a+')"><strong>'+a+'º ano</strong><span>Ver os conteúdos organizados por bimestre.</span></button>').join('')+'</div>';
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(atualDisciplina.nome)+'</h2><div class="apoio">Selecione o ano escolar.</div></div><button class="voltar" onclick="mostrarDisciplinas()">Voltar</button></div><div class="grade">'+anos.map(a=>'<button class="cartao" onclick="escolherAno('+a+')"><strong>'+a+'º ano do '+(a<=9?'Ensino Fundamental':'Ensino Médio')+'</strong><span>Ver os conteúdos organizados por bimestre.</span></button>').join('')+'</div>';
 }
 function escolherAno(a){atualAno=a;atualBimestre=null;mostrarBimestres()}
 function mostrarBimestres(){
