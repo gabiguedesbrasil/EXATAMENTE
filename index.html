@@ -61,7 +61,7 @@ const SUPABASE_URL='https://mezlwrfklmuvxmvorcfi.supabase.co';
 const SUPABASE_KEY='sb_publishable_Y8fJk8lnsZtNae5WnfsKZg_op3qC0Id';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const painel=document.getElementById('conteudo'), trilha=document.getElementById('trilha');
-let disciplinas=[], conteudos=[], materiais=[], prova=[], indiceProva=0, respostasPrevia={}, destaquesPrevia={}, selecaoPendente=null, atualDisciplina=null, atualAno=null, atualBimestre=null;
+let disciplinas=[], conteudos=[], materiais=[], prova=[], indiceProva=0, respostasPrevia={}, destaquesPrevia={}, selecaoPendente=null, marcaTextoAtivo=false, atualDisciplina=null, atualAno=null, atualBimestre=null;
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function caminho(){
  const partes=['<span>Início</span>'];
@@ -83,13 +83,15 @@ function textoComDestaques(q){
 }
 function capturarSelecao(){
  const el=document.querySelector('.questao-enunciado');const sel=window.getSelection();
- if(!el||!sel||sel.isCollapsed||!sel.rangeCount){selecaoPendente=null;return}
+ if(!marcaTextoAtivo||!el||!sel||sel.isCollapsed||!sel.rangeCount){selecaoPendente=null;return}
  const range=sel.getRangeAt(0);
  if(!el.contains(range.startContainer)||!el.contains(range.endContainer)||range.startContainer!==el.firstChild||range.endContainer!==el.firstChild){selecaoPendente=null;return}
  selecaoPendente=[Math.min(range.startOffset,range.endOffset),Math.max(range.startOffset,range.endOffset)];
+ aplicarMarcaTexto();
 }
+function alternarMarcaTexto(){marcaTextoAtivo=!marcaTextoAtivo;selecaoPendente=null;renderQuestao()}
 function aplicarMarcaTexto(){
- const q=prova[indiceProva];if(!selecaoPendente||selecaoPendente[0]===selecaoPendente[1])return;
+ const q=prova[indiceProva];if(!marcaTextoAtivo||!selecaoPendente||selecaoPendente[0]===selecaoPendente[1])return;
  const lista=destaquesPrevia[q.ordem]||(destaquesPrevia[q.ordem]=[]);
  lista.push(selecaoPendente);selecaoPendente=null;window.getSelection()?.removeAllRanges();renderQuestao();
 }
