@@ -21,7 +21,7 @@ h2{font-size:21px;color:var(--oliva);margin:0}.apoio{font-size:13px;color:#74796
 .grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.grade-anos{grid-template-columns:1fr}
 .ano-resumo{display:flex;justify-content:space-between;align-items:center;gap:12px}.ano-total{font-weight:750;color:var(--oliva)!important;white-space:nowrap}
 .cartao{border:1px solid var(--linha);background:#fffdf8;border-radius:13px;padding:18px;text-align:left;color:var(--texto);cursor:pointer;transition:.15s}
-.cartao:hover{border-color:var(--oliva);transform:translateY(-1px)}.cartao strong{display:block;color:var(--oliva);font-size:19px;margin-bottom:7px}.cartao span{font-size:13px;color:#777b6b;line-height:1.45}
+.cartao:hover{border-color:var(--oliva);transform:translateY(-1px)}.cartao strong{display:block;color:var(--oliva);font-size:21px;margin-bottom:7px}.cartao span{font-size:13px;color:#777b6b;line-height:1.45}
 .topico{background:#fffdf8;border:1px solid var(--linha);border-radius:12px;padding:15px;margin:10px 0}
 .topico-cab{display:flex;align-items:flex-start;gap:11px}.numero{flex:none;width:29px;height:29px;border-radius:50%;background:#e9ebdc;color:var(--oliva);display:grid;place-items:center;font-weight:bold;font-size:13px}
 .topico h3{font-size:15px;line-height:1.45;margin:4px 0 12px}
@@ -218,7 +218,7 @@ function nomeAnoEscolar(ano){return ano<=9?ano+'º ano do Ensino Fundamental':(a
 function mostrarAnos(){
  atualAno=null;atualBimestre=null;caminho();
  const anos=[...new Set(conteudos.filter(c=>c.disciplina_id===atualDisciplina.id).map(c=>c.ano_escolar).filter(x=>x!==null))].sort((a,b)=>a-b);
- painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(atualDisciplina.nome)+'</h2><div class="apoio">Selecione o ano escolar.</div></div><button class="voltar" onclick="mostrarDisciplinas()">Voltar</button></div><div class="grade grade-anos">'+anos.map(a=>{const total=conteudos.filter(c=>c.disciplina_id===atualDisciplina.id&&c.ano_escolar===a).length;return '<button class="cartao" onclick="escolherAno('+a+')"><strong>'+nomeAnoEscolar(a)+'</strong><span class="ano-resumo"><span>Ver os conteúdos organizados por bimestre.</span><span class="ano-total">'+total+' temas</span></span></button>'}).join('')+'</div>';
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(atualDisciplina.nome)+'</h2><div class="apoio">Selecione o ano escolar.</div></div><button class="voltar" onclick="mostrarDisciplinas()">Voltar</button></div><div class="grade grade-anos">'+anos.map(a=>{const total=[1,2,3,4].reduce((s,b)=>s+conteudos.filter(c=>c.disciplina_id===atualDisciplina.id&&c.ano_escolar===a&&c.bimestre===b).length,0);return '<button class="cartao" onclick="escolherAno('+a+')"><strong>'+nomeAnoEscolar(a)+'</strong><span class="ano-resumo"><span>Ver os conteúdos organizados por bimestre.</span><span class="ano-total">'+total+' conteúdos</span></span></button>'}).join('')+'</div>';
 }
 function escolherAno(a){atualAno=a;atualBimestre=null;mostrarBimestres()}
 function mostrarBimestres(){
