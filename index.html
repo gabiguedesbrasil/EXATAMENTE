@@ -136,7 +136,7 @@ function finalizarPrevia(){
  if(cronometro)clearInterval(cronometro);cronometro=null;
  const respondidas=Object.keys(respostasPrevia).length;
  trilha.innerHTML='<span>Início</span><span>›</span><span>Atividade concluída</span>';
- painel.innerHTML='<div class="questao resumo-conclusao"><div class="capivara-grande">'+capivaraProvaSvg()+'</div><h2>Parabéns!</h2><p class="mensagem-final">Você chegou ao final das 10 questões.</p><div class="resumo-contagem">'+respondidas+' de '+prova.length+' questões respondidas</div><p class="nota-previa">Agora você pode revisar cada questão, conferir a resposta correta e entender a explicação.</p><button class="botao-resolucoes" onclick="verResolucoes()">Ver resoluções</button><br><button class="voltar" onclick="voltarParaTopicos()">Voltar ao tema</button><p class="nota-previa">Esta ainda é uma prévia: suas respostas não são salvas como resultado.</p></div>';
+ painel.innerHTML='<div class="questao resumo-conclusao"><div class="capivara-grande">'+capivaraConclusaoSvg()+'</div><h2>Parabéns!</h2><p class="mensagem-final">Você chegou ao final das 10 questões.</p><div class="resumo-contagem">'+respondidas+' de '+prova.length+' questões respondidas</div><p class="nota-previa">Agora você pode revisar cada questão, conferir a resposta correta e entender a explicação.</p><button class="botao-resolucoes" onclick="verResolucoes()">Ver resoluções</button><br><button class="voltar" onclick="voltarParaTopicos()">Voltar ao tema</button><p class="nota-previa">Esta ainda é uma prévia: suas respostas não são salvas como resultado.</p></div>';
 }
 let resolucoes=[], indiceResolucao=0;
 async function verResolucoes(){
@@ -153,7 +153,7 @@ function renderResolucao(){
 }
 function moverResolucao(d){indiceResolucao=Math.max(0,Math.min(resolucoes.length-1,indiceResolucao+d));renderResolucao()}
 function finalizarRevisao(){
- painel.innerHTML='<div class="questao resumo-conclusao"><div class="capivara-grande">'+capivaraProvaSvg()+'</div><h2>Revisão concluída!</h2><p class="mensagem-final">Você revisou as '+resolucoes.length+' questões. Aprender também é entender o caminho!</p><button class="acao-prova" onclick="voltarParaTopicos()">Voltar ao tema</button></div>';
+ painel.innerHTML='<div class="questao resumo-conclusao"><div class="capivara-grande">'+capivaraConclusaoSvg()+'</div><h2>Revisão concluída!</h2><p class="mensagem-final">Você revisou as '+resolucoes.length+' questões. Aprender também é entender o caminho!</p><button class="acao-prova" onclick="voltarParaTopicos()">Voltar ao tema</button></div>';
 }
 
 function marcarPrevia(letra){respostasPrevia[prova[indiceProva].ordem]=letra;renderQuestao()}
