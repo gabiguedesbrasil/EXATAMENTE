@@ -228,7 +228,7 @@ function mostrarBimestres(){
 function escolherBimestre(b){atualBimestre=b;mostrarTopicos()}
 function mostrarTopicos(){
  caminho();const lista=conteudos.filter(c=>c.disciplina_id===atualDisciplina.id&&c.ano_escolar===atualAno&&c.bimestre===atualBimestre).sort((a,b)=>(a.ordem||0)-(b.ordem||0));
- painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+atualAno+'º ano — '+atualBimestre+'º bimestre</h2><div class="apoio">'+lista.length+' conteúdos para estudar.</div></div><button class="voltar" onclick="mostrarBimestres()">Voltar</button></div>'+lista.map((c,i)=>{
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+nomeAnoEscolar(atualAno)+' — '+atualBimestre+'º bimestre</h2><div class="apoio">'+lista.length+' conteúdos para estudar.</div></div><button class="voltar" onclick="mostrarBimestres()">Voltar</button></div>'+lista.map((c,i)=>{
  const mats=materiais.filter(m=>m.conteudo_id===c.id&&m.url);
  const aulas=mats.filter(m=>m.tipo==='aula'),exs=mats.filter(m=>['exercicio','exercicios'].includes(m.tipo));
  const atividade=provaDisponivel.some(q=>q.conteudo_id===c.id);
