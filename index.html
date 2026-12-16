@@ -91,7 +91,7 @@ const SUPABASE_URL='https://mezlwrfklmuvxmvorcfi.supabase.co';
 const SUPABASE_KEY='sb_publishable_Y8fJk8lnsZtNae5WnfsKZg_op3qC0Id';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const painel=document.getElementById('conteudo'), trilha=document.getElementById('trilha');
-let disciplinas=[], conteudos=[], materiais=[], prova=[], provaDisponivel=[], indiceProva=0, respostasPrevia={}, destaquesPrevia={}, selecaoPendente=null, marcaTextoAtivo=false, atualDisciplina=null, atualAno=null, atualBimestre=null, tempoRestante=3600, cronometro=null, inicioProvaMs=null, conteudoAtivoId=null, tituloAtivo='';
+let disciplinas=[], conteudos=[], materiais=[], prova=[], provaDisponivel=[], indiceProva=0, respostasPrevia={}, destaquesPrevia={}, selecaoPendente=null, avisoQuestao='', marcaTextoAtivo=false, atualDisciplina=null, atualAno=null, atualBimestre=null, tempoRestante=3600, cronometro=null, inicioProvaMs=null, conteudoAtivoId=null, tituloAtivo='';
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function caminho(){
  const partes=['<span>Início</span>'];
@@ -143,7 +143,7 @@ function renderQuestao(){
  const q=prova[indiceProva];const escolhida=respostasPrevia[q.ordem]||'';
  trilha.innerHTML='<span>Início</span><span>›</span><span>Atividade do tema</span>';
   const ultima=indiceProva===prova.length-1;
-  painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(tituloAtivo)+'</h2><div class="apoio">1º ano · 1º bimestre · '+Object.keys(respostasPrevia).length+' de '+prova.length+' questões respondidas</div></div><button class="voltar" onclick="voltarParaTopicos()">Voltar ao tema</button></div><div class="questao"><div class="capivara-questao">'+capivaraQuestaoSvg()+'</div><div class="questao-numero">Questão '+q.ordem+' de '+prova.length+'</div><div class="ferramentas-marca"><button onclick="alternarMarcaTexto()">🖍 Usar marca-texto: '+(marcaTextoAtivo?'SIM':'NÃO')+'</button><button class="limpar-marca" onclick="limparMarcaTexto()">Limpar marcações desta questão</button></div><div class="questao-enunciado" onmouseup="capturarSelecao()" ontouchend="capturarSelecao()">'+textoComDestaques(q)+'</div>'+q.alternativas.map(a=>'<button class="opcao-prova '+(escolhida===a.letra?'selecionada':'')+'" onclick="marcarPrevia(\''+a.letra+'\')"><span class="letra-prova">'+a.letra+'</span><span>'+escapeHtml(a.texto)+'</span></button>').join('')+'</div><div class="nota-previa">'+(marcaTextoAtivo?'Marca-texto ativado: selecione um trecho do enunciado para destacá-lo em amarelo.':'Marca-texto desativado. Ative a opção acima se quiser destacar trechos.')+' As marcações ficam nesta prévia enquanto ela estiver aberta.</div><div class="navegacao-prova"><button onclick="moverQuestao(-1)" '+(indiceProva===0?'disabled':'')+'>← Anterior</button>'+(ultima?'<button onclick="finalizarPrevia()">Finalizar atividade</button>':'<button onclick="moverQuestao(1)">Próxima →</button>')+'</div><div class="cronometro-fixo"><span>Tempo restante</span><strong id="tempoRestante">60:00</strong></div>';
+  painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(tituloAtivo)+'</h2><div class="apoio">1º ano · 1º bimestre · '+Object.keys(respostasPrevia).length+' de '+prova.length+' questões respondidas</div></div><button class="voltar" onclick="voltarParaTopicos()">Voltar ao tema</button></div><div class="questao"><div class="capivara-questao">'+capivaraQuestaoSvg()+'</div><div class="questao-numero">Questão '+q.ordem+' de '+prova.length+'</div><div class="ferramentas-marca"><button onclick="alternarMarcaTexto()">🖍 Usar marca-texto: '+(marcaTextoAtivo?'SIM':'NÃO')+'</button><button class="limpar-marca" onclick="limparMarcaTexto()">Limpar marcações desta questão</button></div><div class="questao-enunciado" onmouseup="capturarSelecao()" ontouchend="capturarSelecao()">'+textoComDestaques(q)+'</div>'+q.alternativas.map(a=>'<button class="opcao-prova '+(escolhida===a.letra?'selecionada':'')+'" onclick="marcarPrevia(\''+a.letra+'\')"><span class="letra-prova">'+a.letra+'</span><span>'+escapeHtml(a.texto)+'</span></button>').join('')+'</div><div class="nota-previa">'+(marcaTextoAtivo?'Marca-texto ativado: selecione um trecho do enunciado para destacá-lo em amarelo.':'Marca-texto desativado. Ative a opção acima se quiser destacar trechos.')+' As marcações ficam nesta prévia enquanto ela estiver aberta.</div>'+(avisoQuestao?'<div class="aviso" role="alert">'+escapeHtml(avisoQuestao)+'</div>':'')+'<div class="navegacao-prova"><button onclick="moverQuestao(-1)" '+(indiceProva===0?'disabled':'')+'>← Anterior</button>'+(ultima?'<button onclick="finalizarPrevia()">Finalizar atividade</button>':'<button onclick="moverQuestao(1)">Próxima →</button>')+'</div><div class="cronometro-fixo"><span>Tempo restante</span><strong id="tempoRestante">60:00</strong></div>';
  atualizarCronometro();
 }
 function voltarParaTopicos(){if(cronometro)clearInterval(cronometro);cronometro=null;mostrarTopicos();}
@@ -152,6 +152,14 @@ function formatarTempo(ms){
  return h>0?String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(seg).padStart(2,'0'):String(m).padStart(2,'0')+':'+String(seg).padStart(2,'0');
 }
 async function finalizarPrevia(){
+ const faltante=prova.findIndex(q=>!respostasPrevia[q.ordem]);
+ if(faltante!==-1){
+  indiceProva=faltante;
+  avisoQuestao='Falta responder à questão '+prova[faltante].ordem+'. Escolha uma alternativa para concluir a atividade.';
+  renderQuestao();
+  return;
+ }
+ avisoQuestao='';
  if(cronometro)clearInterval(cronometro);cronometro=null;
  const respondidas=Object.keys(respostasPrevia).length;
  const duracaoTotal=Number(prova[0].duracao_segundos)||3600;const decorridoMs=inicioProvaMs?Date.now()-inicioProvaMs:(duracaoTotal-tempoRestante)*1000;
@@ -187,8 +195,17 @@ function finalizarRevisao(){
  painel.innerHTML='<div class="questao resumo-conclusao"><div class="capivara-grande">'+capivaraConclusaoSvg()+'</div><h2>Revisão concluída!</h2><p class="mensagem-final">Você revisou as '+resolucoes.length+' questões. Aprender também é entender o caminho!</p><button class="acao-prova" onclick="voltarParaTopicos()">Voltar ao tema</button></div>';
 }
 
-function marcarPrevia(letra){respostasPrevia[prova[indiceProva].ordem]=letra;renderQuestao()}
-function moverQuestao(direcao){indiceProva=Math.max(0,Math.min(prova.length-1,indiceProva+direcao));renderQuestao()}
+function marcarPrevia(letra){respostasPrevia[prova[indiceProva].ordem]=letra;avisoQuestao='';renderQuestao()}
+function moverQuestao(direcao){
+ if(direcao>0&&!respostasPrevia[prova[indiceProva].ordem]){
+  avisoQuestao='Antes de avançar, escolha uma alternativa para responder à questão '+prova[indiceProva].ordem+'.';
+  renderQuestao();
+  return;
+ }
+ avisoQuestao='';
+ indiceProva=Math.max(0,Math.min(prova.length-1,indiceProva+direcao));
+ renderQuestao();
+}
 
 function mostrarDisciplinas(){
  if(cronometro)clearInterval(cronometro);cronometro=null;
