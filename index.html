@@ -92,7 +92,7 @@ const SUPABASE_URL='https://mezlwrfklmuvxmvorcfi.supabase.co';
 const SUPABASE_KEY='sb_publishable_Y8fJk8lnsZtNae5WnfsKZg_op3qC0Id';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const painel=document.getElementById('conteudo'), trilha=document.getElementById('trilha');
-let disciplinas=[], conteudos=[], materiais=[], prova=[], provaDisponivel=[], indiceProva=0, respostasPrevia={}, destaquesPrevia={}, selecaoPendente=null, avisoQuestao='', marcaTextoAtivo=false, atualDisciplina=null, atualAno=null, atualBimestre=null, tempoRestante=3600, cronometro=null, inicioProvaMs=null, conteudoAtivoId=null, tituloAtivo='';
+let disciplinas=[], conteudos=[], materiais=[], prova=[], provaDisponivel=[], provaBimestreDisponivel=[], modoProvaBimestre=false, indiceProva=0, respostasPrevia={}, destaquesPrevia={}, selecaoPendente=null, avisoQuestao='', marcaTextoAtivo=false, atualDisciplina=null, atualAno=null, atualBimestre=null, tempoRestante=3600, cronometro=null, inicioProvaMs=null, conteudoAtivoId=null, tituloAtivo='';
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function caminho(){
  const partes=['<span>Início</span>'];
@@ -103,10 +103,23 @@ function caminho(){
 }
 
 function abrirProva(conteudoId){
+ modoProvaBimestre=false;
  const selecionada=provaDisponivel.filter(q=>q.conteudo_id===conteudoId);
  if(!selecionada.length){painel.innerHTML='<div class="aviso">A atividade deste tema ainda não carregou. Atualize a página e tente novamente.</div>';return}
  prova=selecionada;conteudoAtivoId=conteudoId;tituloAtivo=(conteudos.find(c=>c.id===conteudoId)||{}).nome||prova[0].titulo||'Atividade';
  if(cronometro)clearInterval(cronometro);tempoRestante=Number(prova[0].duracao_segundos)||3600;inicioProvaMs=Date.now();indiceProva=0;respostasPrevia={};destaquesPrevia={};renderQuestao();
+ cronometro=setInterval(()=>{if(tempoRestante>0)tempoRestante--;atualizarCronometro();if(tempoRestante<=0){clearInterval(cronometro);cronometro=null}},1000);
+}
+function abrirProvaBimestre(){
+ if(!provaBimestreDisponivel.length){painel.innerHTML='<div class="aviso">A prova ainda não está disponível. Atualize a página e tente novamente.</div>';return}
+ modoProvaBimestre=true;
+ prova=provaBimestreDisponivel.slice().sort((a,b)=>a.ordem-b.ordem);
+ conteudoAtivoId=null;
+ tituloAtivo=prova[0].titulo||'Prova de Matemática — 1º bimestre';
+ if(cronometro)clearInterval(cronometro);
+ tempoRestante=Number(prova[0].duracao_segundos)||5040;
+ inicioProvaMs=Date.now();indiceProva=0;respostasPrevia={};destaquesPrevia={};avisoQuestao='';
+ renderQuestao();
  cronometro=setInterval(()=>{if(tempoRestante>0)tempoRestante--;atualizarCronometro();if(tempoRestante<=0){clearInterval(cronometro);cronometro=null}},1000);
 }
 function atualizarCronometro(){const el=document.getElementById("tempoRestante");if(el){const m=Math.floor(tempoRestante/60),s=tempoRestante%60;el.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}}
@@ -144,7 +157,7 @@ function renderQuestao(){
  const q=prova[indiceProva];const escolhida=respostasPrevia[q.ordem]||'';
  trilha.innerHTML='<span>Início</span><span>›</span><span>Atividade do tema</span>';
   const ultima=indiceProva===prova.length-1;
-  painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(tituloAtivo)+'</h2><div class="apoio">1º ano · 1º bimestre · '+Object.keys(respostasPrevia).length+' de '+prova.length+' questões respondidas</div></div><button class="voltar" onclick="voltarParaTopicos()">Voltar ao tema</button></div><div class="questao"><div class="capivara-questao">'+capivaraQuestaoSvg()+'</div><div class="questao-numero">Questão '+q.ordem+' de '+prova.length+'</div><div class="ferramentas-marca"><button onclick="alternarMarcaTexto()">🖍 Usar marca-texto: '+(marcaTextoAtivo?'SIM':'NÃO')+'</button><button class="limpar-marca" onclick="limparMarcaTexto()">Limpar marcações desta questão</button></div><div class="questao-enunciado" onmouseup="capturarSelecao()" ontouchend="capturarSelecao()">'+textoComDestaques(q)+'</div>'+q.alternativas.map(a=>'<button class="opcao-prova '+(escolhida===a.letra?'selecionada':'')+'" onclick="marcarPrevia(\''+a.letra+'\')"><span class="letra-prova">'+a.letra+'</span><span>'+escapeHtml(a.texto)+'</span></button>').join('')+'</div><div class="nota-previa">'+(marcaTextoAtivo?'Marca-texto ativado: selecione um trecho do enunciado para destacá-lo em amarelo.':'Marca-texto desativado. Ative a opção acima se quiser destacar trechos.')+' As marcações ficam nesta prévia enquanto ela estiver aberta.</div>'+(avisoQuestao?'<div class="aviso" role="alert">'+escapeHtml(avisoQuestao)+'</div>':'')+'<div class="navegacao-prova"><button onclick="moverQuestao(-1)" '+(indiceProva===0?'disabled':'')+'>← Anterior</button>'+(ultima?'<button onclick="finalizarPrevia()">Finalizar atividade</button>':'<button onclick="moverQuestao(1)">Próxima →</button>')+'</div><div class="cronometro-fixo"><span>Tempo restante</span><strong id="tempoRestante">60:00</strong></div>';
+  painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+escapeHtml(tituloAtivo)+'</h2><div class="apoio">'+(modoProvaBimestre?'Avaliação bimestral · 1º ano · 1º bimestre':'1º ano · 1º bimestre')+' · '+Object.keys(respostasPrevia).length+' de '+prova.length+' questões respondidas</div></div><button class="voltar" onclick="voltarParaTopicos()">Voltar ao tema</button></div><div class="questao"><div class="capivara-questao">'+capivaraQuestaoSvg()+'</div><div class="questao-numero">Questão '+q.ordem+' de '+prova.length+'</div><div class="ferramentas-marca"><button onclick="alternarMarcaTexto()">🖍 Usar marca-texto: '+(marcaTextoAtivo?'SIM':'NÃO')+'</button><button class="limpar-marca" onclick="limparMarcaTexto()">Limpar marcações desta questão</button></div><div class="questao-enunciado" onmouseup="capturarSelecao()" ontouchend="capturarSelecao()">'+textoComDestaques(q)+'</div>'+q.alternativas.map(a=>'<button class="opcao-prova '+(escolhida===a.letra?'selecionada':'')+'" onclick="marcarPrevia(\''+a.letra+'\')"><span class="letra-prova">'+a.letra+'</span><span>'+escapeHtml(a.texto)+'</span></button>').join('')+'</div><div class="nota-previa">'+(marcaTextoAtivo?'Marca-texto ativado: selecione um trecho do enunciado para destacá-lo em amarelo.':'Marca-texto desativado. Ative a opção acima se quiser destacar trechos.')+' As marcações ficam nesta prévia enquanto ela estiver aberta.</div>'+(avisoQuestao?'<div class="aviso" role="alert">'+escapeHtml(avisoQuestao)+'</div>':'')+'<div class="navegacao-prova"><button onclick="moverQuestao(-1)" '+(indiceProva===0?'disabled':'')+'>← Anterior</button>'+(ultima?'<button onclick="finalizarPrevia()">Finalizar atividade</button>':'<button onclick="moverQuestao(1)">Próxima →</button>')+'</div><div class="cronometro-fixo"><span>Tempo restante</span><strong id="tempoRestante">60:00</strong></div>';
  atualizarCronometro();
 }
 function voltarParaTopicos(){if(cronometro)clearInterval(cronometro);cronometro=null;mostrarTopicos();}
@@ -167,12 +180,32 @@ async function finalizarPrevia(){
  trilha.innerHTML='<span>Início</span><span>›</span><span>Atividade concluída</span>';
  painel.innerHTML='<div class="questao resumo-conclusao"><div class="capivara-grande">'+capivaraConclusaoSvg()+'</div><h2>Parabéns!</h2><p class="mensagem-final">Você chegou ao final da atividade.<br>Todo passo conta na sua jornada!</p><div class="pontuacao-final"><div class="dado-final acertos"><span class="rotulo">Respostas corretas</span><strong id="totalAcertosFinal">…</strong></div><div class="dado-final"><span class="rotulo">Questões respondidas</span><strong>'+respondidas+'/'+prova.length+'</strong></div><div class="dado-final tempo"><span class="rotulo">Tempo de atividade</span><strong>'+formatarTempo(decorridoMs)+'</strong></div></div><p class="nota-previa" id="mensagemDesempenho">Estamos conferindo suas respostas…</p><button class="botao-resolucoes" onclick="verResolucoes()">Ver resoluções</button><br><button class="voltar" onclick="mostrarDisciplinas()">⌂ Voltar ao mapa</button></div>';
  try{
-  const {data,error}=await db.from('atividades_matematica_resolucoes').select('ordem,alternativa_correta').eq('conteudo_id',conteudoAtivoId).order('ordem');
+  let data,error;
+  if(modoProvaBimestre){
+   const ids=[...new Set(prova.map(q=>q.conteudo_id))], enunciados=prova.map(q=>q.enunciado);
+   ({data,error}=await db.from('atividades_matematica_resolucoes').select('conteudo_id,enunciado,alternativa_correta,explicacao').in('conteudo_id',ids).in('enunciado',enunciados));
+  }else{
+   ({data,error}=await db.from('atividades_matematica_resolucoes').select('ordem,alternativa_correta').eq('conteudo_id',conteudoAtivoId).order('ordem'));
+  }
   if(error||!data||!data.length)throw error||new Error('Gabarito indisponível');
-  const corretas=data.filter(q=>respostasPrevia[q.ordem]===q.alternativa_correta).length;
+  let corretas;
+  if(modoProvaBimestre){
+   const mapa=new Map(data.map(q=>[q.conteudo_id+'|'+q.enunciado,q.alternativa_correta]));
+   if(prova.some(q=>!mapa.has(q.conteudo_id+'|'+q.enunciado)))throw new Error('Gabarito incompleto');
+   corretas=prova.filter(q=>respostasPrevia[q.ordem]===mapa.get(q.conteudo_id+'|'+q.enunciado)).length;
+  }else{
+   corretas=data.filter(q=>respostasPrevia[q.ordem]===q.alternativa_correta).length;
+  }
   const el=document.getElementById('totalAcertosFinal');if(el)el.textContent=corretas+'/'+prova.length;
   const msg=document.getElementById('mensagemDesempenho');
-  if(msg)msg.textContent=corretas===prova.length?'Perfeito! Você acertou todas as questões. Que conquista incrível!':corretas>=Math.ceil(prova.length*.7)?'Muito bem! Você está construindo um ótimo caminho na Matemática.':corretas>0?'Muito bom ter chegado até aqui! Revise as explicações e continue aprendendo.':'Você concluiu a atividade! A revisão vai ajudar a descobrir novos caminhos.';
+  if(msg){
+   if(modoProvaBimestre){
+    const nota=corretas/prova.length*100, minimo=Number(prova[0].nota_minima)||90;
+    msg.textContent=nota>=minimo?'Aprovada! Você acertou '+corretas+' de '+prova.length+' questões ('+nota.toFixed(1).replace('.',',')+'%). A nota mínima é '+minimo+'%.':'Você acertou '+corretas+' de '+prova.length+' questões ('+nota.toFixed(1).replace('.',',')+'%). Para aprovação, precisa alcançar '+minimo+'%. Revise as resoluções e tente novamente.';
+   }else{
+    msg.textContent=corretas===prova.length?'Perfeito! Você acertou todas as questões. Que conquista incrível!':corretas>=Math.ceil(prova.length*.7)?'Muito bem! Você está construindo um ótimo caminho na Matemática.':corretas>0?'Muito bom ter chegado até aqui! Revise as explicações e continue aprendendo.':'Você concluiu a atividade! A revisão vai ajudar a descobrir novos caminhos.';
+   }
+  }
  }catch(e){
   const el=document.getElementById('totalAcertosFinal');if(el)el.textContent='—';
   const msg=document.getElementById('mensagemDesempenho');if(msg)msg.textContent='Sua atividade foi concluída. Não foi possível consultar o gabarito agora; use “Ver resoluções” para tentar novamente.';
@@ -181,8 +214,18 @@ async function finalizarPrevia(){
 let resolucoes=[], indiceResolucao=0;
 async function verResolucoes(){
  painel.innerHTML='<div class="aviso">Carregando as resoluções…</div>';
- const {data,error}=await db.from('atividades_matematica_resolucoes').select('ordem,enunciado,alternativas,alternativa_correta,explicacao').eq('conteudo_id',conteudoAtivoId).order('ordem');
- if(error||!data||!data.length){painel.innerHTML='<div class="aviso">Não foi possível carregar as resoluções agora. Tente novamente.</div>';return}
+ let data,error;
+ if(modoProvaBimestre){
+  const ids=[...new Set(prova.map(q=>q.conteudo_id))], enunciados=prova.map(q=>q.enunciado);
+  ({data,error}=await db.from('atividades_matematica_resolucoes').select('conteudo_id,enunciado,alternativas,alternativa_correta,explicacao').in('conteudo_id',ids).in('enunciado',enunciados));
+  if(!error&&data){
+   const mapa=new Map(data.map(q=>[q.conteudo_id+'|'+q.enunciado,q]));
+   data=prova.map(q=>{const g=mapa.get(q.conteudo_id+'|'+q.enunciado);return g?{...q,...g}:null;});
+  }
+ }else{
+  ({data,error}=await db.from('atividades_matematica_resolucoes').select('ordem,enunciado,alternativas,alternativa_correta,explicacao').eq('conteudo_id',conteudoAtivoId).order('ordem'));
+ }
+ if(error||!data||!data.length||data.some(q=>!q)){painel.innerHTML='<div class="aviso">Não foi possível carregar as resoluções agora. Tente novamente.</div>';return}
  resolucoes=data;indiceResolucao=0;renderResolucao();
 }
 function renderResolucao(){
@@ -229,7 +272,7 @@ function mostrarBimestres(){
 function escolherBimestre(b){atualBimestre=b;mostrarTopicos()}
 function mostrarTopicos(){
  caminho();const lista=conteudos.filter(c=>c.disciplina_id===atualDisciplina.id&&c.ano_escolar===atualAno&&c.bimestre===atualBimestre).sort((a,b)=>(a.ordem||0)-(b.ordem||0));
- painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+nomeAnoEscolar(atualAno)+' — '+atualBimestre+'º bimestre</h2><div class="apoio">'+lista.length+' conteúdos para estudar.</div></div><button class="voltar" onclick="mostrarBimestres()">Voltar</button></div>'+lista.map((c,i)=>{
+ painel.innerHTML='<div class="cabecalho-painel"><div><h2>'+nomeAnoEscolar(atualAno)+' — '+atualBimestre+'º bimestre</h2><div class="apoio">'+lista.length+' conteúdos para estudar.</div></div><button class="voltar" onclick="mostrarBimestres()">Voltar</button></div>'+(atualDisciplina.nome.toLowerCase()==='matemática'&&atualAno===1&&atualBimestre===1&&provaBimestreDisponivel.length?'<article class="topico"><div class="topico-cab"><div class="numero">★</div><div><h3>Prova do 1º bimestre</h3><div class="apoio">28 questões · nota mínima de 90% · tempo de 1h24</div></div></div><div class="links"><button class="acao-prova" onclick="abrirProvaBimestre()">Iniciar prova</button></div></article>':'')+lista.map((c,i)=>{
  const mats=materiais.filter(m=>m.conteudo_id===c.id&&m.url);
  const aulas=mats.filter(m=>m.tipo==='aula'),exs=mats.filter(m=>['exercicio','exercicios'].includes(m.tipo));
  const atividade=provaDisponivel.some(q=>q.conteudo_id===c.id);
@@ -248,15 +291,16 @@ async function buscarTodos(criarConsulta){
  return {data:todos,error:null};
 }
 async function iniciar(){
- const [d,c,m,p]=await Promise.all([
+ const [d,c,m,p,pb]=await Promise.all([
  buscarTodos(()=>db.from('disciplinas').select('id,nome,descricao,ordem').order('ordem').order('id')),
  buscarTodos(()=>db.from('conteudos').select('id,disciplina_id,nome,ano_escolar,bimestre,ordem').order('ordem').order('id')),
  buscarTodos(()=>db.from('materiais').select('id,conteudo_id,tipo,titulo,url,url_gabarito,ordem').order('ordem').order('id')),
- buscarTodos(()=>db.from('atividades_matematica_preview').select('titulo,questoes_por_tentativa,duracao_segundos,conteudo_id,ordem,enunciado,alternativas').order('conteudo_id').order('ordem'))
+ buscarTodos(()=>db.from('atividades_matematica_preview').select('titulo,questoes_por_tentativa,duracao_segundos,conteudo_id,ordem,enunciado,alternativas').order('conteudo_id').order('ordem')),
+ buscarTodos(()=>db.from('prova_matematica_1ef').select('titulo,questoes_por_tentativa,nota_minima,duracao_segundos,conteudo_id,ordem,enunciado,alternativas').order('ordem'))
  ]);
- const erro=d.error||c.error||m.error||p.error;
+ const erro=d.error||c.error||m.error||p.error||pb.error;
  if(erro){painel.innerHTML='<div class="aviso">Não foi possível carregar os estudos agora. Atualize a página ou tente novamente mais tarde.<br><small>'+escapeHtml(erro.message)+'</small></div>';return}
- disciplinas=d.data||[];conteudos=c.data||[];materiais=m.data||[];provaDisponivel=p.data||[];prova=[];
+ disciplinas=d.data||[];conteudos=c.data||[];materiais=m.data||[];provaDisponivel=p.data||[];provaBimestreDisponivel=pb.data||[];prova=[];
  mostrarDisciplinas();
 }
 iniciar();
