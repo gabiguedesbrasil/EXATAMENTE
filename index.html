@@ -236,12 +236,23 @@ function mostrarTopicos(){
  return '<article class="topico"><div class="topico-cab"><div class="numero">'+(i+1)+'</div><h3>'+escapeHtml(c.nome)+'</h3></div><div class="links">'+aulas.map(m=>'<a class="link" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">▶ Videoaula</a>').join('')+(atividade?'<button class="link exercicio" onclick="abrirProva(\''+c.id+'\')">✎ Lista de exercícios · 10 questões</button>':'')+exs.map(m=>'<a class="link exercicio" href="'+escapeHtml(m.url)+'" target="_blank" rel="noopener noreferrer">Material complementar</a>').join('')+'</div>'+(mats.length===0&&!atividade?'<div class="status">Materiais em preparação.</div>':'')+'</article>';
  }).join('');
 }
+async function buscarTodos(criarConsulta){
+ const todos=[];let inicio=0;const tamanho=1000;
+ while(true){
+  const {data,error}=await criarConsulta().range(inicio,inicio+tamanho-1);
+  if(error)return {data:null,error};
+  todos.push(...(data||[]));
+  if(!data||data.length<tamanho)break;
+  inicio+=tamanho;
+ }
+ return {data:todos,error:null};
+}
 async function iniciar(){
  const [d,c,m,p]=await Promise.all([
- db.from('disciplinas').select('id,nome,descricao,ordem').order('ordem'),
- db.from('conteudos').select('id,disciplina_id,nome,ano_escolar,bimestre,ordem').order('ordem'),
- db.from('materiais').select('id,conteudo_id,tipo,titulo,url,url_gabarito,ordem').order('ordem'),
- db.from('atividades_matematica_preview').select('titulo,questoes_por_tentativa,duracao_segundos,conteudo_id,ordem,enunciado,alternativas').order('conteudo_id').order('ordem')
+ buscarTodos(()=>db.from('disciplinas').select('id,nome,descricao,ordem').order('ordem')),
+ buscarTodos(()=>db.from('conteudos').select('id,disciplina_id,nome,ano_escolar,bimestre,ordem').order('ordem')),
+ buscarTodos(()=>db.from('materiais').select('id,conteudo_id,tipo,titulo,url,url_gabarito,ordem').order('ordem')),
+ buscarTodos(()=>db.from('atividades_matematica_preview').select('titulo,questoes_por_tentativa,duracao_segundos,conteudo_id,ordem,enunciado,alternativas').order('conteudo_id').order('ordem'))
  ]);
  const erro=d.error||c.error||m.error||p.error;
  if(erro){painel.innerHTML='<div class="aviso">Não foi possível carregar os estudos agora. Atualize a página ou tente novamente mais tarde.<br><small>'+escapeHtml(erro.message)+'</small></div>';return}
