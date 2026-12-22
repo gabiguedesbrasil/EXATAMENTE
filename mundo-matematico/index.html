@@ -14,6 +14,8 @@ main{max-width:1500px;margin:auto;padding:18px clamp(12px,3vw,42px) 24px}
 .map-shell:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent 0 59px,#d7d0ad0b 60px),repeating-linear-gradient(90deg,transparent 0 59px,#d7d0ad0b 60px)}
 svg{display:block;width:100%;height:auto;position:relative}
 .ocean-label{font:italic 14px Georgia,serif;letter-spacing:3px;fill:#a9c0b8;opacity:.65}
+.continent-name{font:700 17px Arial,sans-serif;letter-spacing:1.5px;fill:#fff7df;text-anchor:middle;paint-order:stroke;stroke:#34483c;stroke-width:4px;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 1px 2px #172a28aa)}
+@media(max-width:650px){.continent-name{font-size:14px;letter-spacing:.8px;stroke-width:3px}}
 .graticule{fill:none;stroke:#b7c8b8;stroke-width:1;opacity:.14}
 /* Cada continente é uma única área de navegação. As divisões dos países não aparecem no visual. */
 .country{fill:#82966f;stroke:none;stroke-width:0;vector-effect:non-scaling-stroke;cursor:pointer}
@@ -63,6 +65,12 @@ svg{display:block;width:100%;height:auto;position:relative}
 <text class="ocean-label" x="1290" y="390" text-anchor="middle">OCEANO PACÍFICO</text>
 <text class="ocean-label" x="700" y="650" text-anchor="middle">OCEANO AUSTRAL</text>
 <g id="countryLayer" clip-path="url(#mapClip)"></g>
+<g id="continentLabels" aria-hidden="true">
+ <text class="continent-name" x="300" y="275">QUÍMICA</text>
+ <text class="continent-name" x="760" y="230">FÍSICA</text>
+ <text class="continent-name" x="1050" y="285">MATEMÁTICA</text>
+ <text class="continent-name" x="1165" y="535">BIOLOGIA</text>
+</g>
 
 </svg></div></main>
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeDialog()"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="close" onclick="closeDialog()" aria-label="Fechar">×</button><h2 id="dialogTitle">Continente</h2><p id="dialogText"></p><div class="regions" id="regions"></div><div class="notice" id="notice">Sua jornada começa com uma descoberta de cada vez.</div></section></div>
