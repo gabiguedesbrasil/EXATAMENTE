@@ -17,6 +17,10 @@ main{max-width:1500px;margin:auto;padding:14px clamp(12px,3vw,42px) 48px}
 svg{display:block;width:100%;height:auto;position:relative}
 .ocean-label{font:italic 14px Georgia,serif;letter-spacing:3px;fill:#a9c0b8;opacity:.65}
 .graticule{fill:none;stroke:#b7c8b8;stroke-width:1;opacity:.14}
+.country{fill:#78896b;stroke:#e0d2a8;stroke-width:1.05;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .16s,stroke .16s}
+.country:nth-child(4n){fill:#84916e}.country:nth-child(4n+1){fill:#748768}.country:nth-child(4n+2){fill:#8b9271}.country:nth-child(4n+3){fill:#697f68}
+.country:hover,.country:focus{fill:#c0a66e;stroke:#fff0c6;stroke-width:2.1;outline:none}
+.country-label{font:10px Arial,sans-serif;fill:#fff0d4;text-anchor:middle;paint-order:stroke;stroke:#34483b;stroke-width:2.5px;pointer-events:none;letter-spacing:.25px}
 .land{fill:url(#landFill);stroke:#e0cf9d;stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 8px 5px #061b1c88);cursor:pointer;transition:fill .2s,filter .2s,stroke-width .2s}
 .continent:hover .land,.continent:focus .land{fill:#b4a16f;stroke:#fff0c6;stroke-width:3.4;filter:drop-shadow(0 0 12px #e7d5a2);outline:none}
 .continent{cursor:pointer;outline:none}.continent:focus-visible .land{stroke:#fff5d6;stroke-width:4}
