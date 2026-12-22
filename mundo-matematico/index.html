@@ -40,54 +40,40 @@ svg{display:block;width:100%;height:auto;position:relative}
 <header><div class="brand">EXATAMENTE</div><div class="eyebrow">Atlas do conhecimento · sete continentes</div></header>
 <main><div class="intro"><h1>Um mundo inteiro para descobrir</h1><p>Escolha um continente e comece sua jornada de aprendizagem.</p></div>
 <div class="map-shell">
-<svg viewBox="0 0 1400 760" role="img" aria-label="Mapa interativo dos sete continentes">
+<svg id="worldMap" viewBox="0 0 1400 760" role="img" aria-label="Mapa-múndi com fronteiras geográficas dos países">
 <defs>
-<linearGradient id="landFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9aa17a"/><stop offset=".48" stop-color="#788866"/><stop offset="1" stop-color="#596f5c"/></linearGradient>
-<pattern id="seaTexture" width="110" height="80" patternUnits="userSpaceOnUse"><path d="M0 20 Q28 8 55 20T110 20M-20 58 Q12 46 40 58T100 58" fill="none" stroke="#9db9b0" stroke-opacity=".08" stroke-width="1.5"/></pattern>
+ <linearGradient id="ocean" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#204955"/><stop offset="1" stop-color="#102f3b"/></linearGradient>
+ <linearGradient id="countryFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a7a17a"/><stop offset="1" stop-color="#647b63"/></linearGradient>
+ <pattern id="seaTexture" width="110" height="80" patternUnits="userSpaceOnUse"><path d="M0 20 Q28 8 55 20T110 20M-20 58 Q12 46 40 58T100 58" fill="none" stroke="#9db9b0" stroke-opacity=".08" stroke-width="1.5"/></pattern>
+ <clipPath id="mapClip"><rect x="0" y="55" width="1400" height="650"/></clipPath>
 </defs>
-<rect width="1400" height="760" fill="url(#seaTexture)"/>
-<g class="graticule"><ellipse cx="700" cy="370" rx="610" ry="280"/><ellipse cx="700" cy="370" rx="420" ry="280"/><path d="M90 370H1310M130 250H1270M130 490H1270M700 55V690M470 90Q390 370 470 650M930 90Q1010 370 930 650"/></g>
-<text class="map-caption" x="700" y="34" text-anchor="middle">CARTA DAS DESCOBERTAS · OCEANUS MUNDI</text>
-<text class="ocean-label" x="700" y="125" text-anchor="middle">OCEANO ÁRTICO</text><text class="ocean-label" x="700" y="555" text-anchor="middle">OCEANO ÍNDICO</text><text class="ocean-label" x="90" y="390">OCEANO PACÍFICO</text><text class="ocean-label" x="1190" y="350">OCEANO PACÍFICO</text><text class="ocean-label" x="700" y="715" text-anchor="middle">OCEANO AUSTRAL</text>
-<!-- Continentes redesenhados com espaçamento geográfico e proporções de leitura próprias. -->
-<g class="continent" tabindex="0" role="button" aria-label="América do Norte" onclick="openContinent('América do Norte')" onkeydown="activate(event,'América do Norte')">
-<path class="land" d="M112 184l35-38 53-20 40-37 65-7 43 22 48-3 49 29 35 42-16 34-37 15-22 38-38 13-23 39-39 7-26-24-39 4-25-27-37-6-23-36-39-8-28-37z"/>
-<path class="land" d="M376 323l31 3 27 24-8 27-28 5-25-22z"/>
-<path class="relief" d="M157 185l55-43 52 12 34-20 52 30 42 7M180 230l55-18 44 24 45-20 43 18M235 282l40-20 35 16"/>
-<path class="rivers" d="M300 180q-12 35 12 55t-5 47"/>
-<text class="label" x="265" y="220">AMÉRICA DO</text><text class="label" x="265" y="244">NORTE</text></g>
-<g class="continent" tabindex="0" role="button" aria-label="América do Sul" onclick="openContinent('América do Sul')" onkeydown="activate(event,'América do Sul')">
-<path class="land" d="M390 374l38-10 39 15 29 32 7 44-16 39-16 51-22 51-29 43-23-22-13-49-18-39-12-53 7-47z"/>
-<path class="relief" d="M410 397l22 42-5 42 23 38-12 49M447 392l25 35-7 37"/>
-<path class="rivers" d="M420 425q45 10 43 45t-26 32q-18 15-3 44"/>
-<text class="label" x="442" y="485">AMÉRICA</text><text class="label" x="442" y="509">DO SUL</text></g>
-<g class="continent" tabindex="0" role="button" aria-label="Europa" onclick="openContinent('Europa')" onkeydown="activate(event,'Europa')">
-<path class="land" d="M620 176l26-24 38 4 24-20 36 13 12 29-20 23-25 1-13 27-30-5-17 17-27-17-20-29z"/>
-<path class="relief" d="M637 178l30-10 25 15 29-12M657 211l25-11 25 8"/>
-<text class="label" x="678" y="190">EUROPA</text></g>
-<g class="continent" tabindex="0" role="button" aria-label="África" onclick="openContinent('África')" onkeydown="activate(event,'África')">
-<path class="land" d="M642 266l42-25 49 11 38 39 7 53-20 57-27 57-31 48-25-18-16-49-25-43-16-59z"/>
-<path class="relief" d="M663 278l40 18 26 37-17 39 14 43M700 269l25 24 16 41"/>
-<path class="rivers" d="M677 300q34 30 18 58t20 49"/>
-<text class="label" x="700" y="363">ÁFRICA</text></g>
-<g class="continent" tabindex="0" role="button" aria-label="Ásia — Mundo da Matemática" onclick="openContinent('Ásia')" onkeydown="activate(event,'Ásia')">
-<path class="land" d="M745 151l40-30 54 5 38-20 65 13 44-6 59 26 44 4 46 31 55 11 33 33-22 34-53 8-30 29-54-8-35 32-51-14-36 24-48-23-44 9-39-29-43 5-27-36-40-17 9-43z"/>
-<path class="land" d="M1010 303l36 7 29 26-13 27-34-5-28-27z"/>
-<path class="relief" d="M786 157l49 5 35 22 46-15 42 23 45-8 55 30M810 220l48-12 40 23 49-8 45 24 49-11M925 145l32 28 30 4"/>
-<text class="label" x="935" y="190">ÁSIA</text><text class="sub-label" x="935" y="211">MUNDO DA MATEMÁTICA</text></g>
-<g class="continent" tabindex="0" role="button" aria-label="Oceania" onclick="openContinent('Oceania')" onkeydown="activate(event,'Oceania')">
-<path class="land" d="M1050 438l43-21 49 7 42 27 25 41-20 39-48 19-51-18-34-36-23-34z"/>
-<path class="land" d="M1190 360l14-11 17 9-4 18-17 3zM1230 390l12-4 11 13-10 14-14-8z"/>
-<path class="relief" d="M1080 451l38 15 26 31 42-8"/>
-<text class="label" x="1128" y="484">OCEANIA</text></g>
-<g class="continent" tabindex="0" role="button" aria-label="Antártida" onclick="openContinent('Antártida')" onkeydown="activate(event,'Antártida')">
-<path class="land" d="M255 625l80-16 88 8 80-13 90 10 82-12 94 13 88-11 91 13 89-8 82 13 45 19-48 19-92-5-92 10-93-8-90 9-92-12-91 8-90-12-91 8-82-14z"/>
-<path class="relief" d="M330 638l80-8 60 13 80-17 70 12 80-15 72 14 70-13 90 16 70-6"/>
-<text class="label" x="700" y="663">ANTÁRTIDA</text></g>
-<g class="compass" transform="translate(1300 100)"><circle r="35"/><path d="M0-28L7 0 0 28-7 0zM-28 0H28M0-42V42"/><text x="0" y="-48" fill="#d6c99e" stroke="none" text-anchor="middle" font="12px Arial">N</text></g>
+<rect width="1400" height="760" fill="url(#ocean)"/><rect width="1400" height="760" fill="url(#seaTexture)"/>
+<g class="graticule"><path d="M0 170H1400M0 300H1400M0 430H1400M0 560H1400M0 690H1400M180 55V705M360 55V705M540 55V705M720 55V705M900 55V705M1080 55V705M1260 55V705"/></g>
+<text class="map-caption" x="700" y="32" text-anchor="middle">CARTA DAS DESCOBERTAS · FRONTEIRAS DO MUNDO</text>
+<text class="ocean-label" x="700" y="105" text-anchor="middle">OCEANO ÁRTICO</text><text class="ocean-label" x="700" y="590" text-anchor="middle">OCEANO ÍNDICO</text><text class="ocean-label" x="95" y="390">OCEANO PACÍFICO</text><text class="ocean-label" x="1190" y="390">OCEANO PACÍFICO</text><text class="ocean-label" x="700" y="735" text-anchor="middle">OCEANO AUSTRAL</text>
+<g id="countryLayer" clip-path="url(#mapClip)"></g>
+<g class="compass" transform="translate(1320 100)"><circle r="30"/><path d="M0-24L6 0 0 24-6 0zM-24 0H24M0-36V36"/><text x="0" y="-42" fill="#d6c99e" stroke="none" text-anchor="middle" font="12px Arial">N</text></g>
+<text class="map-caption" x="24" y="735">BASE CARTOGRÁFICA: NATURAL EARTH · PAÍSES E TERRITÓRIOS</text>
 </svg></div></main>
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeDialog()"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="close" onclick="closeDialog()" aria-label="Fechar">×</button><h2 id="dialogTitle">Continente</h2><p id="dialogText"></p><div class="regions" id="regions"></div><div class="notice" id="notice">Sua jornada começa com uma descoberta de cada vez.</div></section></div>
 <script>
+
+const mapSvg=document.getElementById('worldMap');
+const countryLayer=document.getElementById('countryLayer');
+const NS='http://www.w3.org/2000/svg';
+const countryNames={BRA:'Brasil',USA:'Estados Unidos',CAN:'Canadá',MEX:'México',ARG:'Argentina',CHL:'Chile',PER:'Peru',COL:'Colômbia',GBR:'Reino Unido',FRA:'França',DEU:'Alemanha',ESP:'Espanha',ITA:'Itália',RUS:'Rússia',CHN:'China',IND:'Índia',JPN:'Japão',KOR:'Coreia do Sul',PRK:'Coreia do Norte',AUS:'Austrália',NZL:'Nova Zelândia',ZAF:'África do Sul',EGY:'Egito',NGA:'Nigéria',COD:'República Democrática do Congo',SAU:'Arábia Saudita',IRN:'Irã',TUR:'Turquia',UKR:'Ucrânia',POL:'Polônia',SWE:'Suécia',NOR:'Noruega',FIN:'Finlândia',ISL:'Islândia',IDN:'Indonésia',PAK:'Paquistão',AFG:'Afeganistão',THA:'Tailândia',VNM:'Vietnã',PHL:'Filipinas'};
+const asianCodes=new Set('AFG ARM AZE BHR BGD BTN BRN KHM CHN CYP GEO IND IDN IRN IRQ ISR JPN JOR KAZ KWT KGZ LAO LBN MYS MDV MNG MMR NPL PRK OMN PAK PSE PHL QAT SAU SGP KOR LKA SYR TWN TJK THA TLS TUR TKM ARE UZB VNM YEM RUS'.split(' '));
+const knownLarge=new Set('BRA USA CAN MEX ARG CHL PER COL GBR FRA DEU ESP ITA RUS CHN IND JPN AUS ZAF EGY NGA COD SAU IRN TUR UKR POL SWE NOR FIN'.split(' '));
+function projectPoint(coord){const lon=coord[0],lat=Math.max(-60,Math.min(85,coord[1]));return [((lon+180)/360)*1400,80+((85-lat)/145)*610]}
+function ringPath(ring){let d='',prev=null;for(const c of ring){const p=projectPoint(c);if(prev&&Math.abs(c[0]-prev[0])>180){d+=' ';prev=null}d+=(prev?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1);prev=c}return d+'Z'}
+function polygonPath(poly){return poly.map(ringPath).join(' ')}
+function geometryPath(g){if(g.type==='Polygon')return polygonPath(g.coordinates);if(g.type==='MultiPolygon')return g.coordinates.map(polygonPath).join(' ');return ''}
+function featureCenter(feature){const g=feature.geometry;let rings=[];if(g.type==='Polygon')rings=g.coordinates.slice(0,1);else if(g.type==='MultiPolygon')rings=g.coordinates.map(p=>p[0]);let pts=[];rings.forEach(r=>r.forEach(p=>{if(p[1]>-55&&p[1]<80)pts.push(p)}));if(!pts.length)return [0,0];return [pts.reduce((s,p)=>s+p[0],0)/pts.length,pts.reduce((s,p)=>s+p[1],0)/pts.length]}
+function renderCountries(data){const frag=document.createDocumentFragment();data.features.forEach(feature=>{if(!feature.geometry)return;const iso=feature.properties.ISO_A3||feature.properties.ADM0_A3||feature.properties['ISO3166-1-Alpha-3']||'';const name=countryNames[iso]||feature.properties.ADMIN||feature.properties.name||'Território';const path=document.createElementNS(NS,'path');path.setAttribute('d',geometryPath(feature.geometry));path.setAttribute('class','country');path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',name);path.dataset.iso=iso;path.dataset.name=name;path.addEventListener('click',()=>openCountry(iso,name));path.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCountry(iso,name)}});frag.appendChild(path);
+if(knownLarge.has(iso)){const [lon,lat]=featureCenter(feature);if(lon>-175&&lon<175){const [x,y]=projectPoint([lon,lat]);const label=document.createElementNS(NS,'text');label.setAttribute('class','country-label');label.setAttribute('x',x);label.setAttribute('y',y);label.textContent=name;frag.appendChild(label)}}});countryLayer.appendChild(frag)}
+fetch('./data/paises.geojson').then(r=>{if(!r.ok)throw new Error('Falha ao carregar o mapa');return r.json()}).then(renderCountries).catch(err=>{console.error(err);countryLayer.innerHTML='<text x="700" y="380" text-anchor="middle" fill="#f3e4bd">Não foi possível carregar os contornos dos países.</text>'});
+function openCountry(iso,name){if(asianCodes.has(iso)){openContinent('Ásia')}else{document.getElementById('dialogTitle').textContent=name;document.getElementById('dialogText').textContent='Você selecionou '+name+'. Este território fará parte de um dos mundos de aprendizagem do Exatamente.';document.getElementById('regions').innerHTML='';const b=document.createElement('div');b.className='region';b.innerHTML='<b>Continente em expansão</b><small>Novas áreas de estudo serão abertas aqui futuramente.</small>';document.getElementById('regions').appendChild(b);document.getElementById('notice').textContent='A jornada interativa começa pela Ásia e pelo Mundo da Matemática.';overlay.classList.add('open')}}
+
 const overlay=document.getElementById('overlay');
 function activate(e,name){if(e.key==='Enter'||e.key===' '){e.preventDefault();openContinent(name)}}
 function openContinent(name){
