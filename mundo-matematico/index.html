@@ -8,26 +8,24 @@
 :root{--paper:#f0e5c9;--gold:#c6a96d;--sea:#173a45;--deep:#102a33;--land:#778765;--land2:#899574;--ink:#20352f}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:var(--paper);font-family:Georgia,serif;background:radial-gradient(ellipse at 50% 35%,#31545a 0,#1b3b44 48%,#102a33 100%)}
-header{max-width:1500px;margin:auto;padding:25px clamp(18px,4vw,56px) 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{font:800 19px Arial,sans-serif;letter-spacing:.22em;color:#f4e9d0}.eyebrow{font:11px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#d2bd8c}
-main{max-width:1500px;margin:auto;padding:14px clamp(12px,3vw,42px) 48px}
-.intro{text-align:center;margin:8px auto 24px}.intro h1{font-weight:normal;font-size:clamp(28px,4vw,48px);margin:0;color:#f4e8cb}.intro p{font:14px/1.6 Arial,sans-serif;color:#c8d0c2;margin:9px 0 0}
+header, .intro{display:none}
+main{max-width:1500px;margin:auto;padding:18px clamp(12px,3vw,42px) 24px}
 .map-shell{position:relative;overflow:hidden;border:1px solid #b5a477;border-radius:18px;background:#173b46;box-shadow:0 25px 70px #06171b99,inset 0 0 0 5px #f0e5c910}
 .map-shell:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent 0 59px,#d7d0ad0b 60px),repeating-linear-gradient(90deg,transparent 0 59px,#d7d0ad0b 60px)}
 svg{display:block;width:100%;height:auto;position:relative}
 .ocean-label{font:italic 14px Georgia,serif;letter-spacing:3px;fill:#a9c0b8;opacity:.65}
 .graticule{fill:none;stroke:#b7c8b8;stroke-width:1;opacity:.14}
 /* Continentes em blocos cromáticos, com fronteiras nacionais nítidas: linguagem visual de atlas estratégico. */
-.country{fill:#84916e;stroke:#e8dfc4;stroke-width:1.15;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .16s,stroke .16s,filter .16s}
-.country[data-continent="North America"]{fill:#82966f}
-.country[data-continent="South America"]{fill:#b18d67}
-.country[data-continent="Europe"]{fill:#a58b70}
-.country[data-continent="Africa"]{fill:#c09a68}
-.country[data-continent="Asia"]{fill:#718d79}
-.country[data-continent="Oceania"]{fill:#879b91}
+.country{fill:#82966f;stroke:#e8dfc4;stroke-width:1.15;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .16s,stroke .16s,filter .16s}
+.country[data-continent="North America"]{fill:#668b72}
+.country[data-continent="South America"]{fill:#c58b58}
+.country[data-continent="Europe"]{fill:#8c83ad}
+.country[data-continent="Africa"]{fill:#c4a34f}
+.country[data-continent="Asia"]{fill:#5d9b9a}
+.country[data-continent="Oceania"]{fill:#b47783}
 .country[data-continent="Antarctica"]{fill:#c8c5ad}
 .country:hover,.country:focus{fill:#d2b36e;stroke:#fff4d5;stroke-width:2.2;filter:brightness(1.12);outline:none}
-.country-label{font:10px Arial,sans-serif;fill:#fff0d4;text-anchor:middle;paint-order:stroke;stroke:#34483b;stroke-width:2.5px;pointer-events:none;letter-spacing:.25px}
+.country-label{display:none}
 .land{fill:url(#landFill);stroke:#e0cf9d;stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 8px 5px #061b1c88);cursor:pointer;transition:fill .2s,filter .2s,stroke-width .2s}
 .continent:hover .land,.continent:focus .land{fill:#b4a16f;stroke:#fff0c6;stroke-width:3.4;filter:drop-shadow(0 0 12px #e7d5a2);outline:none}
 .continent{cursor:pointer;outline:none}.continent:focus-visible .land{stroke:#fff5d6;stroke-width:4}
@@ -35,8 +33,7 @@ svg{display:block;width:100%;height:auto;position:relative}
 .rivers{fill:none;stroke:#476e68;stroke-width:3;opacity:.6;pointer-events:none}
 .label{font:bold 17px Arial,sans-serif;letter-spacing:2px;fill:#fff0cf;text-anchor:middle;paint-order:stroke;stroke:#35473b;stroke-width:4px;pointer-events:none}
 .sub-label{font:11px Arial,sans-serif;letter-spacing:1px;fill:#fff0cf;text-anchor:middle;paint-order:stroke;stroke:#35473b;stroke-width:3px;pointer-events:none}
-.map-caption{font:11px Arial,sans-serif;letter-spacing:2.4px;fill:#d7c99f}
-.compass{fill:none;stroke:#d6c99e;stroke-width:1.5;opacity:.65}
+.map-caption,.compass{display:none}
 .overlay{position:fixed;inset:0;background:#06191bdc;display:none;place-items:center;padding:18px;z-index:5}.overlay.open{display:grid}
 .dialog{width:min(740px,100%);max-height:90vh;overflow:auto;background:linear-gradient(145deg,#304c40,#192f30);border:1px solid #c6ae79;border-radius:18px;padding:clamp(20px,4vw,36px);box-shadow:0 24px 80px #0009}
 .dialog h2{font-size:clamp(27px,4vw,38px);font-weight:normal;color:#f3e4bd;margin:0 0 8px}.dialog p{color:#d3d5bf}
@@ -48,8 +45,7 @@ svg{display:block;width:100%;height:auto;position:relative}
 @media(max-width:650px){header{align-items:flex-start;flex-direction:column}.map-shell{border-radius:10px}.label{font-size:14px;letter-spacing:1px}.sub-label{font-size:9px}}
 </style></head>
 <body>
-<header><div class="brand">EXATAMENTE</div><div class="eyebrow">Atlas do conhecimento · sete continentes</div></header>
-<main><div class="intro"><h1>Um mundo inteiro para descobrir</h1><p>Escolha um continente e comece sua jornada de aprendizagem.</p></div>
+<main>
 <div class="map-shell">
 <svg id="worldMap" viewBox="0 0 1400 760" role="img" aria-label="Mapa-múndi com fronteiras geográficas dos países">
 <defs>
@@ -60,11 +56,14 @@ svg{display:block;width:100%;height:auto;position:relative}
 </defs>
 <rect width="1400" height="760" fill="url(#ocean)"/><rect width="1400" height="760" fill="url(#seaTexture)"/>
 <g class="graticule"><path d="M0 170H1400M0 300H1400M0 430H1400M0 560H1400M0 690H1400M180 55V705M360 55V705M540 55V705M720 55V705M900 55V705M1080 55V705M1260 55V705"/></g>
-<text class="map-caption" x="700" y="32" text-anchor="middle">CARTA DAS DESCOBERTAS · FRONTEIRAS DO MUNDO</text>
-<text class="ocean-label" x="700" y="105" text-anchor="middle">OCEANO ÁRTICO</text><text class="ocean-label" x="700" y="590" text-anchor="middle">OCEANO ÍNDICO</text><text class="ocean-label" x="95" y="390">OCEANO PACÍFICO</text><text class="ocean-label" x="1190" y="390">OCEANO PACÍFICO</text><text class="ocean-label" x="700" y="735" text-anchor="middle">OCEANO AUSTRAL</text>
+<text class="ocean-label" x="700" y="91" text-anchor="middle">OCEANO ÁRTICO</text>
+<text class="ocean-label" x="515" y="400" text-anchor="middle">OCEANO ATLÂNTICO</text>
+<text class="ocean-label" x="925" y="525" text-anchor="middle">OCEANO ÍNDICO</text>
+<text class="ocean-label" x="90" y="390" text-anchor="middle">OCEANO PACÍFICO</text>
+<text class="ocean-label" x="1290" y="390" text-anchor="middle">OCEANO PACÍFICO</text>
+<text class="ocean-label" x="700" y="690" text-anchor="middle">OCEANO AUSTRAL</text>
 <g id="countryLayer" clip-path="url(#mapClip)"></g>
-<g class="compass" transform="translate(1320 100)"><circle r="30"/><path d="M0-24L6 0 0 24-6 0zM-24 0H24M0-36V36"/><text x="0" y="-42" fill="#d6c99e" stroke="none" text-anchor="middle" font="12px Arial">N</text></g>
-<text class="map-caption" x="24" y="735">BASE CARTOGRÁFICA: NATURAL EARTH · PAÍSES E TERRITÓRIOS</text>
+
 </svg></div></main>
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeDialog()"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="close" onclick="closeDialog()" aria-label="Fechar">×</button><h2 id="dialogTitle">Continente</h2><p id="dialogText"></p><div class="regions" id="regions"></div><div class="notice" id="notice">Sua jornada começa com uma descoberta de cada vez.</div></section></div>
 <script>
@@ -85,7 +84,7 @@ function polygonPath(poly){return poly.map(ringPath).join(' ')}
 function geometryPath(g){if(g.type==='Polygon')return polygonPath(g.coordinates);if(g.type==='MultiPolygon')return g.coordinates.map(polygonPath).join(' ');return ''}
 function featureCenter(feature){const g=feature.geometry;let rings=[];if(g.type==='Polygon')rings=g.coordinates.slice(0,1);else if(g.type==='MultiPolygon')rings=g.coordinates.map(p=>p[0]);let pts=[];rings.forEach(r=>r.forEach(p=>{if(p[1]>-55&&p[1]<80)pts.push(p)}));if(!pts.length)return [0,0];return [pts.reduce((s,p)=>s+p[0],0)/pts.length,pts.reduce((s,p)=>s+p[1],0)/pts.length]}
 function renderCountries(data){const frag=document.createDocumentFragment();data.features.forEach(feature=>{if(!feature.geometry)return;const iso=feature.properties.ISO_A3||feature.properties.ADM0_A3||feature.properties['ISO3166-1-Alpha-3']||'';const name=countryNames[iso]||feature.properties.ADMIN||feature.properties.name||'Território';const continent=feature.properties.CONTINENT||'';const path=document.createElementNS(NS,'path');path.setAttribute('d',geometryPath(feature.geometry));path.setAttribute('class','country');path.dataset.continent=continent;path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',name);path.dataset.iso=iso;path.dataset.name=name;path.addEventListener('click',()=>openCountry(iso,name));path.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCountry(iso,name)}});frag.appendChild(path);
-if(knownLarge.has(iso)){const [lon,lat]=featureCenter(feature);if(lon>-175&&lon<175){const [x,y]=projectPoint([lon,lat]);const label=document.createElementNS(NS,'text');label.setAttribute('class','country-label');label.setAttribute('x',x);label.setAttribute('y',y);label.textContent=name;frag.appendChild(label)}}});countryLayer.appendChild(frag)}
+});countryLayer.appendChild(frag)}
 fetch('./data/paises.geojson').then(r=>{if(!r.ok)throw new Error('Falha ao carregar o mapa');return r.json()}).then(renderCountries).catch(err=>{console.error(err);countryLayer.innerHTML='<text x="700" y="380" text-anchor="middle" fill="#f3e4bd">Não foi possível carregar os contornos dos países.</text>'});
 function openCountry(iso,name){if(asianCodes.has(iso)){openContinent('Ásia')}else{document.getElementById('dialogTitle').textContent=name;document.getElementById('dialogText').textContent='Você selecionou '+name+'. Este território fará parte de um dos mundos de aprendizagem do Exatamente.';document.getElementById('regions').innerHTML='';const b=document.createElement('div');b.className='region';b.innerHTML='<b>Continente em expansão</b><small>Novas áreas de estudo serão abertas aqui futuramente.</small>';document.getElementById('regions').appendChild(b);document.getElementById('notice').textContent='A jornada interativa começa pela Ásia e pelo Mundo da Matemática.';overlay.classList.add('open')}}
 
