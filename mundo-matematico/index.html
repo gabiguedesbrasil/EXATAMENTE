@@ -15,8 +15,8 @@ main{max-width:1500px;margin:auto;padding:18px clamp(12px,3vw,42px) 24px}
 svg{display:block;width:100%;height:auto;position:relative}
 .ocean-label{font:italic 14px Georgia,serif;letter-spacing:3px;fill:#a9c0b8;opacity:.65}
 .graticule{fill:none;stroke:#b7c8b8;stroke-width:1;opacity:.14}
-/* Continentes em blocos cromáticos, com fronteiras nacionais nítidas: linguagem visual de atlas estratégico. */
-.country{fill:#82966f;stroke:#e8dfc4;stroke-width:1.15;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .16s,stroke .16s,filter .16s}
+/* Cada continente é uma única área de navegação. As divisões dos países não aparecem no visual. */
+.country{fill:#82966f;stroke:none;stroke-width:0;vector-effect:non-scaling-stroke;cursor:pointer}
 .country[data-continent="North America"]{fill:#668b72}
 .country[data-continent="South America"]{fill:#c58b58}
 .country[data-continent="Europe"]{fill:#8c83ad}
@@ -24,7 +24,7 @@ svg{display:block;width:100%;height:auto;position:relative}
 .country[data-continent="Asia"]{fill:#5d9b9a}
 .country[data-continent="Oceania"]{fill:#b47783}
 .country[data-continent="Antarctica"]{fill:#c8c5ad}
-.country:hover,.country:focus{fill:#d2b36e;stroke:#fff4d5;stroke-width:2.2;filter:brightness(1.12);outline:none}
+.country:focus{outline:none}
 .country-label{display:none}
 .land{fill:url(#landFill);stroke:#e0cf9d;stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 8px 5px #061b1c88);cursor:pointer;transition:fill .2s,filter .2s,stroke-width .2s}
 .continent:hover .land,.continent:focus .land{fill:#b4a16f;stroke:#fff0c6;stroke-width:3.4;filter:drop-shadow(0 0 12px #e7d5a2);outline:none}
@@ -47,7 +47,7 @@ svg{display:block;width:100%;height:auto;position:relative}
 <body>
 <main>
 <div class="map-shell">
-<svg id="worldMap" viewBox="0 0 1400 760" role="img" aria-label="Mapa-múndi com fronteiras geográficas dos países">
+<svg id="worldMap" viewBox="0 0 1400 760" role="img" aria-label="Mapa-múndi dividido em sete continentes, cada um com uma única área clicável">
 <defs>
  <linearGradient id="ocean" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#204955"/><stop offset="1" stop-color="#102f3b"/></linearGradient>
  <linearGradient id="countryFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a7a17a"/><stop offset="1" stop-color="#647b63"/></linearGradient>
@@ -83,7 +83,7 @@ function ringPath(ring){let d='',prev=null;for(const c of ring){const p=projectP
 function polygonPath(poly){return poly.map(ringPath).join(' ')}
 function geometryPath(g){if(g.type==='Polygon')return polygonPath(g.coordinates);if(g.type==='MultiPolygon')return g.coordinates.map(polygonPath).join(' ');return ''}
 function featureCenter(feature){const g=feature.geometry;let rings=[];if(g.type==='Polygon')rings=g.coordinates.slice(0,1);else if(g.type==='MultiPolygon')rings=g.coordinates.map(p=>p[0]);let pts=[];rings.forEach(r=>r.forEach(p=>{if(p[1]>-55&&p[1]<80)pts.push(p)}));if(!pts.length)return [0,0];return [pts.reduce((s,p)=>s+p[0],0)/pts.length,pts.reduce((s,p)=>s+p[1],0)/pts.length]}
-function renderCountries(data){const frag=document.createDocumentFragment();let russiaFeature=null;data.features.forEach(feature=>{if(!feature.geometry)return;const iso=feature.properties.ISO_A3||feature.properties.ADM0_A3||feature.properties['ISO3166-1-Alpha-3']||'';const name=countryNames[iso]||feature.properties.ADMIN||feature.properties.name||'Território';const continent=iso==='RUS'?'Asia':(feature.properties.CONTINENT||'');const d=geometryPath(feature.geometry);const path=document.createElementNS(NS,'path');path.setAttribute('d',d);path.setAttribute('class','country');path.dataset.continent=continent;path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',name);path.dataset.iso=iso;path.dataset.name=name;const continentNames={'North America':'América do Norte','South America':'América do Sul','Europe':'Europa','Africa':'África','Asia':'Ásia','Oceania':'Oceania','Antarctica':'Antártida'};const continentName=continentNames[feature.properties.CONTINENT]||continentNames[continent]||'Ásia';path.setAttribute('aria-label','Abrir continente: '+continentName);path.addEventListener('click',()=>openContinent(continentName));path.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openContinent(continentName)}});frag.appendChild(path);if(iso==='RUS')russiaFeature={d};});
+function renderCountries(data){const frag=document.createDocumentFragment();let russiaFeature=null;data.features.forEach(feature=>{if(!feature.geometry)return;const iso=feature.properties.ISO_A3||feature.properties.ADM0_A3||feature.properties['ISO3166-1-Alpha-3']||'';const name=countryNames[iso]||feature.properties.ADMIN||feature.properties.name||'Território';const continent=iso==='RUS'?'Asia':(feature.properties.CONTINENT||'');const d=geometryPath(feature.geometry);const path=document.createElementNS(NS,'path');path.setAttribute('d',d);path.setAttribute('class','country');path.dataset.continent=continent;path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',name);path.dataset.iso=iso;path.dataset.name=name;const continentNames={'North America':'América do Norte','South America':'América do Sul','Europe':'Europa','Africa':'África','Asia':'Ásia','Oceania':'Oceania','Antarctica':'Antártida'};const continentName=continentNames[feature.properties.CONTINENT]||continentNames[continent];if(!continentName)return;path.setAttribute('aria-label','Abrir continente: '+continentName);path.addEventListener('click',()=>openContinent(continentName));path.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openContinent(continentName)}});frag.appendChild(path);if(iso==='RUS')russiaFeature={d};});
 countryLayer.appendChild(frag);
 if(russiaFeature){const defs=mapSvg.querySelector('defs');const clip=document.createElementNS(NS,'clipPath');clip.setAttribute('id','russiaShapeClip');const clipPath=document.createElementNS(NS,'path');clipPath.setAttribute('d',russiaFeature.d);clip.appendChild(clipPath);defs.appendChild(clip);
 const border=[[66,68],[65,66],[63,64],[61,61],[60,59],[57,59],[55,59],[53,59.5],[51,59],[49,57],[47.5,54],[46.883,51.617]];
